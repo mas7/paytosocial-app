@@ -1,0 +1,92 @@
+/* Billing: three stat cards, then payment methods beside transactions + FAQ. */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.muted {
+  color: var(--ink-400);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.panelHead {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--surface-100);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.panelTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- FAQ ---------- */
+.faq {
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  padding: 6px 20px 4px;
+}
+
+.faqTitle {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 0 4px;
+}
+
+@media (max-width: 1200px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.included {
+  margin: 0;
+  padding: 8px 16px 16px;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-700);
+}
+
+.included li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.included li::before {
+  content: '✓';
+  color: var(--success);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

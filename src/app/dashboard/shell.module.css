@@ -1,0 +1,629 @@
+/* Dashboard shell: sidebar 240 · topbar 52 · content 28/32. Tokens from src/styles/tokens.css. */
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--canvas-50);
+}
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  width: 240px;
+  flex: none;
+  background: var(--white);
+  border-right: 1px solid var(--line-200);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebarMobile {
+  width: 100%;
+  height: auto;
+  min-height: calc(100vh - 96px);
+  padding: 0;
+  border: 0;
+  position: static;
+}
+
+.brandRow {
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid var(--surface-100);
+}
+
+.wsWrap {
+  position: relative;
+}
+
+.wsTile {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink-500);
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.wsTile:hover {
+  background: var(--canvas-50);
+}
+
+.wsOpen {
+  border-color: var(--brand-600);
+}
+
+.wsMark,
+.wsItemMark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: var(--ink-900);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  flex: none;
+}
+
+.wsItemMark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  font-size: 9px;
+}
+
+.wsText {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.wsName {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wsRole {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-500);
+}
+
+.wsPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 40;
+  animation: popIn 0.15s;
+}
+
+.wsItem,
+.wsNew {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-900);
+  cursor: pointer;
+  text-align: left;
+}
+
+.wsItem:hover,
+.wsNew:hover {
+  background: var(--surface-100);
+}
+
+.wsItemActive {
+  background: var(--brand-50);
+}
+
+.wsItemName {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wsItemRole {
+  font-size: 11px;
+  color: var(--ink-500);
+}
+
+.wsNew {
+  color: var(--brand-600);
+  font-weight: 500;
+}
+
+.wsNewMark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px dashed var(--brand-200);
+  display: grid;
+  place-items: center;
+}
+
+.newPost {
+  width: 100%;
+}
+
+.newPostKey {
+  font-size: 10px;
+  opacity: 0.7;
+  margin-left: 4px;
+  font-family: var(--font-mono);
+}
+
+.readOnly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+  font-size: 12px;
+  color: var(--ink-600);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navDivider {
+  height: 1px;
+  background: var(--surface-100);
+  margin: 8px 0;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-700);
+}
+
+.navItem:hover {
+  background: var(--surface-100);
+  color: var(--ink-900);
+  text-decoration: none;
+}
+
+.navActive,
+.navActive:hover {
+  color: var(--brand-600);
+  background: var(--brand-50);
+}
+
+.navCount {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.navDot {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.sideFoot {
+  margin-top: auto;
+  border-top: 1px solid var(--surface-100);
+  padding-top: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.freeValue {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.freeOf {
+  color: var(--ink-400);
+}
+
+.freeLabel {
+  font-size: 12px;
+  color: var(--ink-500);
+  line-height: 1.2;
+}
+
+/* ---------- main ---------- */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ---------- impersonation ---------- */
+.impersonation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 24px;
+  background: var(--warning-bg);
+  border-bottom: 1px solid var(--warning-line);
+  color: var(--warning-text);
+  font-size: 13px;
+}
+
+.impersonation p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.topbar {
+  height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line-200);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-500);
+  margin-right: auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.crumbSep {
+  color: var(--line-300);
+}
+
+.crumbCurrent {
+  color: var(--ink-900);
+  font-weight: 500;
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--ink-600);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.iconBtn:hover,
+.iconBtnOn {
+  background: var(--surface-100);
+}
+
+.notifWrap {
+  position: relative;
+}
+
+.notifDot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 1.5px solid var(--white);
+}
+
+.notifPanel {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: 340px;
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  z-index: 40;
+  animation: popIn 0.15s;
+  overflow: hidden;
+}
+
+.notifHead {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--surface-100);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.markAll {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--brand-600);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.notifRow {
+  padding: 10px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--surface-100);
+  font-size: 13px;
+  color: var(--ink-900);
+}
+
+.notifRow:hover {
+  background: var(--canvas-50);
+  text-decoration: none;
+}
+
+.notifTone {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex: none;
+}
+
+.notifText {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.notifWhen {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-400);
+  font-family: var(--font-mono);
+}
+
+.notifEmpty {
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.avatarBtn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  display: grid;
+}
+
+.navTrigger {
+  display: none;
+}
+
+.content {
+  padding: 28px 32px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.switching {
+  min-height: 400px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.banners {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardBanner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--ink-900);
+  color: var(--white);
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  line-height: 1.5;
+  animation: popIn 0.2s;
+}
+
+.cardBanner > span:first-child {
+  flex: 1;
+}
+
+.ownerOnly {
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+/* ---------- page header (every page) ---------- */
+.pageHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.pageHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pageSub {
+  font-size: 14px;
+  color: var(--ink-500);
+}
+
+.pageActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: none;
+}
+
+/* ---------- shortcuts modal ---------- */
+.shortcuts {
+  display: flex;
+  flex-direction: column;
+}
+
+.shortcut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--surface-100);
+  font-size: 14px;
+}
+
+.keys {
+  display: flex;
+  gap: 4px;
+}
+
+.keys kbd {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-sm);
+  background: var(--canvas-50);
+  color: var(--ink-600);
+}
+
+/* ---------- loading ---------- */
+.skelPage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.skelStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  .sidebar {
+    display: none;
+  }
+  .sidebarMobile {
+    display: flex;
+  }
+  .navTrigger {
+    display: grid;
+  }
+  .content {
+    padding: 20px 20px 96px;
+  }
+  .skelStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .impersonation {
+    padding: 8px 12px;
+  }
+  .crumbs > span:first-child,
+  .crumbSep {
+    display: none;
+  }
+  .content {
+    padding: 20px 16px 80px;
+  }
+  .pageHead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pageActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .notifPanel {
+    position: fixed;
+    top: 60px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  .skelStats {
+    grid-template-columns: 1fr;
+  }
+}

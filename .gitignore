@@ -1,0 +1,81 @@
+# PayToSocial - Monorepo Git Ignore
+
+# ============================================
+# DEPENDENCIES
+# ============================================
+**/node_modules/
+**/.pnp
+**/.pnp.*
+**/.yarn/*
+!**/.yarn/patches
+!**/.yarn/plugins
+!**/.yarn/releases
+!**/.yarn/versions
+
+# ============================================
+# NEXT.JS (web/)
+# ============================================
+web/.next/
+web/out/
+web/build/
+web/*.tsbuildinfo
+next-env.d.ts
+
+# ============================================
+# ENVIRONMENT VARIABLES
+# ============================================
+# Ignore every env file; only the committed templates (*.example) are allowed
+.env
+.env.*
+!.env.*.example
+**/.env.local
+
+# ============================================
+# BUILD & TESTING
+# ============================================
+**/coverage/
+**/dist/
+**/build/
+
+# ============================================
+# MACOS & MISC
+# ============================================
+.DS_Store
+**/.DS_Store
+*.pem
+Thumbs.db
+
+# ============================================
+# LOGS
+# ============================================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+logs/
+**/logs/
+
+# ============================================
+# TYPESCRIPT
+# ============================================
+*.tsbuildinfo
+
+# ============================================
+# IDE
+# ============================================
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================
+# TEMP FILES
+# ============================================
+tmp/
+temp/
+*.tmp
+.next/
+
+# git worktrees (linked checkouts live here)
+.worktrees/

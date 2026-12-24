@@ -1,0 +1,64 @@
+# ============================================================
+# .dockerignore – files excluded from the Docker build context
+# Keeps the context small and prevents secrets from leaking.
+# ============================================================
+
+# --- Build artifacts (regenerated inside Docker) ---
+.next/
+node_modules/
+**/node_modules/
+coverage/
+dist/
+build/
+
+# --- Git ---
+.git/
+.gitignore
+
+# --- Environment files (NEVER copy secrets into the image) ---
+.env
+.env.*
+!.env.docker.example
+
+# --- SDK sub-trees ---
+sdk/node/node_modules/
+sdk/python/
+
+# --- Tests & docs ---
+tests/
+docs/
+*.md
+!README.md
+
+# --- Claude / AI tooling ---
+.claude/
+memory/
+
+# --- CI ---
+.github/
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- macOS ---
+.DS_Store
+**/.DS_Store
+
+# --- TypeScript incremental ---
+*.tsbuildinfo
+
+# --- Design / scratch files ---
+design/
+landing/
+
+
+# git worktrees
+.worktrees

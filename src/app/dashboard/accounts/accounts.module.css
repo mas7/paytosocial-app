@@ -1,0 +1,446 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.head {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--surface-100);
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.row {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--surface-100);
+  font-size: 13px;
+}
+
+.row:first-of-type {
+  border-top: none;
+}
+
+/* A channel that cannot publish until someone acts: a rule on the leading edge, not a flood of colour. */
+.rowDown {
+  background: var(--danger-soft);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.rowWarn {
+  box-shadow: inset 3px 0 0 var(--warning-dot);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.handle {
+  font-weight: 500;
+  color: var(--ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Healthy reads quiet (only the dot is green); colour is kept for what needs someone. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.statusText {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ok .dot {
+  background: var(--success);
+}
+
+.warn {
+  color: var(--warning-text);
+}
+
+.down {
+  color: var(--danger-text);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.reconnect {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.iconBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ink-400);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.iconBtn:hover,
+.iconBtn[aria-expanded='true'] {
+  background: var(--surface-100);
+  color: var(--ink-900);
+}
+
+.iconBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Networks without a channel yet: one quiet row of tiles below the cards */
+.addSection {
+  margin-top: 32px;
+}
+
+.addTitle {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.addGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.addTile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--white);
+  border: 1px dashed var(--line-300);
+  border-radius: var(--radius-lg);
+}
+
+/* Connection dialog */
+.oauthTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oauth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Reconnect: the channel being fixed */
+.reconnectChannel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+}
+
+/* Reconnect: who to sign in as — the one thing that decides whether it works */
+.signInAs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+
+.signInAsLabel {
+  color: var(--ink-600);
+}
+
+.signInAsWho {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 2px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.signInAsNote {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+/* Ways to add, grouped by what they are: an account already here, or a new sign-in */
+.choiceGroup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.choiceGroupLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  /* globals.css keeps buttons on one line; these are cards with a sentence. */
+  white-space: normal;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-300);
+  background: var(--white);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+}
+
+.choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-color: var(--brand-600);
+}
+
+.choice:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.choiceText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.choiceLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.choiceSub {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+.choiceArrow {
+  flex: none;
+  color: var(--ink-400);
+  transition:
+    color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.choice:hover:not(:disabled) .choiceArrow {
+  color: var(--brand-600);
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice,
+  .choiceArrow {
+    transition: none;
+  }
+
+  .choice:hover:not(:disabled) .choiceArrow {
+    transform: none;
+  }
+}
+
+.oauthHint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-700);
+}
+
+.oauthCaption {
+  margin: -4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+/* What signing in grants: the permissions, in plain words, and what never happens */
+.grant {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--subsurface-50);
+  border: 1px solid var(--line-200);
+}
+
+.grantTitle {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.grantList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grantItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-700);
+}
+
+.grantItem svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+
+.grantNever {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-200);
+  color: var(--ink-500);
+}
+
+.grantNever svg {
+  color: var(--ink-400);
+}
+
+@media (max-width: 1023px) {
+  .grid,
+  .addGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .grid,
+  .addGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.kind {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+/* Removing a login: every channel it takes with it */
+.loginChannels {
+  display: grid;
+  /* One shrinkable column, so a long name ellipsises instead of widening the dialog. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loginChannel {
+  display: flex;
+  font-size: 13px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-md);
+}
+
+/* A long name shrinks and ends in an ellipsis (.handle); the platform and kind keep their width. */
+.loginChannelName {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.loginChannelKind {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

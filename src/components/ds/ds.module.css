@@ -1,0 +1,636 @@
+/* Design-system primitives (see src/styles/tokens.css for the values) */
+
+/* ---------- Button ----------
+   36px default · 40px marketing (lg) · 32px compact (sm) · icon-only square.
+   States per the Buttons section: hover, active, focus ring, loading, disabled. */
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  border-color: var(--line-200);
+  color: var(--ink-400);
+  box-shadow: none;
+}
+
+.primary {
+  background: var(--brand-600);
+  border-color: var(--brand-600);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+  color: #fff;
+}
+
+.primary:active {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+}
+
+.primary:disabled,
+.primary[aria-disabled='true'] {
+  background: var(--surface-100);
+}
+
+.secondary {
+  background: #fff;
+  border-color: var(--line-300);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-xs);
+}
+
+.secondary:hover {
+  background: var(--canvas-50);
+  border-color: var(--ink-400);
+}
+
+.secondary:active {
+  background: var(--surface-100);
+}
+
+.secondary:disabled,
+.secondary[aria-disabled='true'] {
+  background: #fff;
+}
+
+.ghost {
+  padding: 0 12px;
+  background: transparent;
+  color: var(--ink-700);
+}
+
+.ghost:hover {
+  background: var(--surface-100);
+  color: var(--ink-900);
+}
+
+.ghost:active {
+  background: var(--line-200);
+}
+
+.ghost:focus-visible {
+  border-color: var(--brand-600);
+}
+
+/* Danger is an outline button; it only fills while loading. */
+.danger {
+  background: #fff;
+  border-color: var(--danger-line-strong);
+  color: var(--danger);
+}
+
+.danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.danger:active {
+  background: var(--danger-bg);
+}
+
+.danger:focus-visible {
+  border-color: var(--danger);
+  box-shadow: var(--focus-ring-danger);
+}
+
+.danger.loading {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.loading {
+  cursor: progress;
+}
+
+.sm {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.lg {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 15px;
+  border-radius: var(--radius-lg);
+}
+
+.iconOnly {
+  width: 36px;
+  padding: 0;
+}
+
+.iconOnly.sm {
+  width: 32px;
+}
+
+.iconOnly.lg {
+  width: 40px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  opacity: 0.8;
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.cardPadded {
+  padding: 20px;
+}
+
+.cardSoft {
+  background: var(--brand-50);
+  border-color: var(--brand-100);
+  box-shadow: none;
+}
+
+.cardHover {
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.cardHover:hover {
+  border-color: var(--ink-400);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Badge ----------
+   12/500 · 3px 8px · radius 6. Mono stamp is dark (the "DEFAULT" style). Outline carries an icon. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: var(--surface-100);
+  color: var(--ink-700);
+}
+
+.badgeMono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--ink-900);
+  color: #fff;
+}
+
+.badgeOutline {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  color: var(--ink-500);
+}
+
+.badgeBrand {
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.badgeSuccess {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badgeWarning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.badgeDanger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badgeInfo {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+/* Status chip: pill with a dot. draft · scheduled · publishing · published · failed */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-200);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--ink-600);
+  background: #fff;
+  text-decoration: none;
+  /* A chip that links to the live post stays a pill under the phone tap-size rule for links. */
+  min-height: 0;
+  min-width: 0;
+}
+
+.chipDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.chipDraft {
+  color: var(--ink-600);
+}
+
+.chipDraft .chipDot {
+  background: var(--ink-400);
+}
+
+.chipScheduled {
+  border-color: var(--brand-100);
+  color: var(--brand-600);
+  background: var(--brand-50);
+}
+
+.chipPublishing {
+  border-color: var(--warning-line);
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.chipPublished {
+  border-color: var(--success-line);
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.chipFailed {
+  border-color: var(--danger-line);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-900);
+  text-decoration: none;
+  font-family: var(--font-sans);
+}
+
+.brand:hover {
+  text-decoration: none;
+  color: var(--ink-900);
+}
+
+.logoBox {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--brand-600);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.wordmark {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* ---------- SiteHeader ---------- */
+.header {
+  height: 68px;
+  padding: 0 clamp(16px, 3vw, 40px);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.headerBordered {
+  background: #fff;
+  border-bottom: 1px solid var(--line-200);
+}
+
+.headerActions {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.headerLink {
+  color: var(--ink-700);
+  padding: 8px 12px;
+  text-decoration: none;
+}
+
+.headerLink:hover {
+  color: var(--ink-900);
+}
+
+/* ---------- SiteFooter ---------- */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-400);
+  font-family: var(--font-sans);
+}
+
+.footerLinks {
+  display: flex;
+  gap: 14px;
+}
+
+.footerLinks a {
+  color: var(--ink-400);
+  text-decoration: none;
+}
+
+.footerLinks a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- LegalDocument ---------- */
+.legalPage {
+  min-height: 100vh;
+  background: var(--canvas-50);
+  color: var(--ink-900);
+}
+
+.prose a,
+.contactGrid a {
+  color: var(--brand-600);
+  text-decoration: none;
+}
+
+.prose a:hover,
+.contactGrid a:hover {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+.legalMain {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px clamp(16px, 3vw, 40px) 40px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 720px);
+  gap: 48px;
+  justify-content: center;
+}
+
+.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.tocLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-400);
+  margin-bottom: 8px;
+}
+
+.tocLink {
+  color: var(--ink-500);
+  text-decoration: none;
+  padding: 5px 8px;
+  border-radius: var(--radius-md);
+  display: flex;
+  gap: 8px;
+}
+
+.tocLink:hover {
+  background: var(--surface-100);
+  color: var(--ink-900);
+  text-decoration: none;
+}
+
+.tocNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-400);
+  min-width: 18px;
+}
+
+.legalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-500);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.title {
+  margin: 8px 0 0;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+.updated {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-500);
+}
+
+.updated span {
+  font-family: var(--font-mono);
+  color: var(--ink-900);
+}
+
+.summaryTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.summaryList {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-700);
+}
+
+.section {
+  scroll-margin-top: 24px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.sectionNum {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.prose {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-700);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.prose strong {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.prose ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prose h4 {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-900);
+}
+
+.contactGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.contactLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-400);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.legalFooter {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 40px) 40px;
+}
+
+@media (max-width: 1023px) {
+  .legalMain {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 32px;
+  }
+  .toc {
+    display: none;
+  }
+  .title {
+    font-size: 32px;
+  }
+  .contactGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,169 @@
+/* Analytics page — tiles, chart cards, health strip. Measurements from the design's dash-analytics.js / Charts section. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  transition: opacity 0.15s;
+}
+
+.pending {
+  opacity: 0.6;
+}
+
+.empty {
+  margin: -8px 0 0;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.rangeLabel {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-right: 4px;
+}
+
+/* stat tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tile {
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tileLabel {
+  font-size: 13px;
+  color: var(--ink-500);
+  text-decoration: underline dotted var(--line-300);
+  text-underline-offset: 3px;
+  cursor: help;
+  border-radius: 3px;
+}
+
+.tileLabel:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tileValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.tileSub {
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+.network {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* chart cards */
+.row1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cardSub {
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-top: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-500);
+  flex: none;
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+@media (max-width: 1100px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row1,
+  .row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

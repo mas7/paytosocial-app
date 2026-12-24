@@ -1,0 +1,32 @@
+.user {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user strong,
+.user span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user strong {
+  color: var(--ink-900);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.user span {
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.number,
+.date {
+  color: var(--ink-600);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}

@@ -1,0 +1,450 @@
+/* Auth pages — ported from the Claude Design "Auth" artboard (modern professional) */
+
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--canvas-50);
+  color: var(--ink-900);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 40px;
+  background: var(--white);
+  border-right: 1px solid var(--line-200);
+}
+
+.brandRow {
+  align-self: flex-start;
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: fadeUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-500);
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  color: var(--ink-900);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.strength {
+  display: flex;
+  gap: 4px;
+}
+
+.strengthBar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-200);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.hintMono {
+  font-family: var(--font-mono);
+}
+
+.footer {
+  font-size: 14px;
+  color: var(--ink-500);
+}
+
+.legal {
+  font-size: 12px;
+  color: var(--ink-500);
+  line-height: 1.6;
+}
+
+.inviteTitle {
+  font-size: 30px;
+}
+
+.inviteTitle > span:first-child {
+  color: var(--ink-700);
+  font-weight: 500;
+}
+
+.invitePlatforms,
+.inviteActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inviteActions > * {
+  flex: 1;
+}
+
+.notFoundCode {
+  font-family: var(--font-mono);
+  font-size: 120px;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+
+.notFoundActions,
+.notFoundLinks > div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notFoundLinks {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-200);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.notFoundLinks > div {
+  gap: 14px;
+  color: var(--brand-600);
+  font-weight: 500;
+}
+
+.link {
+  color: var(--brand-600);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+/* ---- right: paper stage with product fragments ---- */
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--canvas-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 14px 14px;
+}
+
+.stageInner {
+  position: relative;
+  width: 520px;
+  max-width: 100%;
+  height: 560px;
+}
+
+.floatCard {
+  position: absolute;
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+}
+
+.assistantCard {
+  composes: floatCard;
+  left: 0;
+  top: 20px;
+  width: 330px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: drift 7s ease-in-out infinite;
+}
+
+.assistantHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.assistantTitle {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.sparkle {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #ede9fe;
+  color: #6d28d9;
+  display: grid;
+  place-items: center;
+}
+
+.assistantCopy {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.chipRow {
+  display: flex;
+  gap: 6px;
+}
+
+.chipPrimary {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--brand-600);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+}
+
+.chipGhost {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-300);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+}
+
+.postCard {
+  composes: floatCard;
+  right: 0;
+  top: 170px;
+  width: 300px;
+  border-color: #eff3f4;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  animation: drift 8s 1s ease-in-out infinite;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eff4ff;
+  color: #1d4ed8;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.postBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.postMeta {
+  font-size: 13px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.postHandle {
+  color: #536471;
+}
+
+.xMark {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0f172a;
+  display: grid;
+  place-items: center;
+}
+
+.postText {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.postImage {
+  height: 110px;
+  border-radius: 10px;
+  background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80&auto=format&fit=crop');
+  background-size: cover;
+  border: 1px solid #cfd9de;
+}
+
+.postStat {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #15803d;
+}
+
+.calStrip {
+  composes: floatCard;
+  left: 20px;
+  right: 20px;
+  bottom: 40px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  animation: drift 9s 0.5s ease-in-out infinite;
+}
+
+.calDay {
+  padding: 10px 8px 12px;
+  border-right: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calDay:last-child {
+  border-right: none;
+}
+
+.calLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.calLabelToday {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.calChips {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.calChip {
+  height: 16px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  color: #fff;
+}
+
+.calChipMark {
+  width: 9px;
+  height: 9px;
+  display: grid;
+  place-items: center;
+}
+
+.calChipTime {
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.stageFooter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    border-right: none;
+    padding: 20px 24px;
+  }
+  .stage {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .assistantCard,
+  .postCard,
+  .calStrip {
+    animation: none;
+  }
+}

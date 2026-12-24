@@ -1,0 +1,1054 @@
+/* Form controls — Form controls, Dropdown / combobox, Radio · slider · copy field · code block.
+   Control height 36px matches the default button. Values from src/styles/tokens.css. */
+
+/* ---------- Field (label · control · helper/error) ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.fieldDisabled .label {
+  color: var(--ink-400);
+}
+
+.helper {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.errorText {
+  font-size: 12px;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Input / Textarea ---------- */
+.control {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-300);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink-900);
+  background: #fff;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.control::placeholder {
+  color: var(--ink-400);
+}
+
+.control:hover:not(:disabled) {
+  border-color: var(--ink-400);
+}
+
+.control:focus,
+.control:focus-within {
+  border-color: var(--brand-600);
+  box-shadow: var(--focus-ring);
+}
+
+.control:disabled,
+.control.disabled {
+  border-color: var(--line-200);
+  background: var(--canvas-50);
+  color: var(--ink-400);
+  cursor: not-allowed;
+}
+
+.control.invalid,
+.control.invalid:hover,
+.control.invalid:focus,
+.control.invalid:focus-within {
+  border-color: var(--danger);
+  box-shadow: var(--focus-ring-danger);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Prefix group: the wrapper carries the border; the inner input is bare. */
+.group {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+
+.prefix {
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  background: var(--canvas-50);
+  border-right: 1px solid var(--line-200);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.groupInput {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+
+.groupInput:disabled {
+  cursor: not-allowed;
+}
+
+.textarea {
+  height: auto;
+  padding: 10px 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.counterRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.counters {
+  font-family: var(--font-mono);
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.over {
+  color: var(--danger);
+}
+
+/* ---------- Number and password ---------- */
+.numberControl,
+.passwordControl {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line-300);
+  border-radius: var(--radius-md);
+  background: #fff;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.numberControl:focus-within,
+.passwordControl:focus-within {
+  border-color: var(--brand-600);
+  box-shadow: var(--focus-ring);
+}
+
+.numberControl.invalid,
+.passwordControl.invalid {
+  border-color: var(--danger);
+  box-shadow: var(--focus-ring-danger);
+}
+
+.numberInput,
+.passwordInput {
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink-900);
+  font: 14px var(--font-sans);
+}
+
+.numberInput {
+  width: 64px;
+  padding: 0 6px;
+  text-align: center;
+  font-family: var(--font-mono);
+  appearance: textfield;
+}
+
+.numberInput::-webkit-inner-spin-button,
+.numberInput::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.numberButton,
+.passwordToggle {
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink-600);
+  cursor: pointer;
+}
+
+.numberButton {
+  width: 34px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.numberButton:hover:not(:disabled),
+.passwordToggle:hover:not(:disabled) {
+  background: var(--surface-100);
+  color: var(--ink-900);
+}
+
+.numberButton:disabled,
+.passwordToggle:disabled {
+  color: var(--ink-400);
+  cursor: not-allowed;
+}
+
+.passwordInput {
+  flex: 1;
+  padding: 0 12px;
+}
+
+.passwordToggle {
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ---------- Checkbox ---------- */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.check.disabled {
+  color: var(--ink-400);
+  cursor: default;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.box {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-300);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  transition: all 0.12s;
+}
+
+.check:hover .box {
+  border-color: var(--ink-400);
+}
+
+.srOnly:checked + .box,
+.srOnly:indeterminate + .box,
+.check:hover .srOnly:checked + .box,
+.check:hover .srOnly:indeterminate + .box {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+}
+
+.srOnly:focus-visible + .box,
+.srOnly:focus-visible + .card,
+.srOnly:focus-visible + .thumb {
+  box-shadow: var(--focus-ring);
+}
+
+.srOnly:disabled + .box {
+  border-color: var(--line-200);
+  background: var(--surface-100);
+  color: transparent;
+}
+
+/* ---------- Toggle ---------- */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch.disabled {
+  color: var(--ink-400);
+  cursor: default;
+}
+
+.track {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: var(--line-300);
+  position: relative;
+  flex: none;
+  cursor: inherit;
+  transition: background 0.15s;
+}
+
+.track[aria-checked='true'] {
+  background: var(--brand-600);
+}
+
+.track:disabled {
+  background: var(--line-200);
+}
+
+.track:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+  transition: left 0.15s;
+}
+
+.track[aria-checked='true'] .knob {
+  left: 18px;
+}
+
+.track:disabled .knob {
+  box-shadow: none;
+}
+
+/* ---------- Dropdown / combobox ---------- */
+.dd {
+  position: relative;
+  min-width: 0;
+}
+
+.trigger {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-300);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink-900);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: var(--ink-400);
+}
+
+.trigger.open,
+.trigger:focus-visible {
+  border-color: var(--brand-600);
+  box-shadow: var(--focus-ring);
+}
+
+.trigger.invalid,
+.trigger.invalid.open,
+.trigger.invalid:focus-visible {
+  border-color: var(--danger);
+  box-shadow: var(--focus-ring-danger);
+}
+
+.trigger:disabled {
+  border-color: var(--line-200);
+  background: var(--canvas-50);
+  color: var(--ink-400);
+  cursor: not-allowed;
+}
+
+.triggerLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.placeholder {
+  color: var(--ink-400);
+}
+
+.chevron {
+  color: var(--ink-500);
+  flex: none;
+}
+
+.trigger:disabled .chevron {
+  color: var(--line-300);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  z-index: 30;
+  overflow: hidden;
+  animation: slideDown 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--surface-100);
+  color: var(--ink-400);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink-900);
+  background: transparent;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-400);
+}
+
+.list {
+  max-height: 260px;
+  overflow: auto;
+  padding: 4px;
+  margin: 0;
+  list-style: none;
+}
+
+.groupLabel {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-400);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ink-900);
+}
+
+.option.active {
+  background: var(--surface-100);
+}
+
+.option.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.optionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.optionText > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink-700);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  flex: none;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  background: var(--surface-100);
+  color: var(--ink-600);
+}
+
+.tagSuccess { background: var(--success-bg); color: var(--success); }
+.tagWarning { background: var(--warning-bg); color: var(--warning); }
+.tagDanger { background: var(--danger-bg); color: var(--danger); }
+
+.tick {
+  color: var(--brand-600);
+  flex: none;
+}
+
+.empty {
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-top: 1px solid var(--surface-100);
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.footerCount {
+  font-family: var(--font-mono);
+}
+
+.footerActions {
+  display: flex;
+  gap: 8px;
+}
+
+.footerActions button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--brand-600);
+  cursor: pointer;
+}
+
+.footerActions button:hover {
+  text-decoration: underline;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 3px 6px 3px 8px;
+  border-radius: 5px;
+  background: var(--surface-100);
+  color: var(--ink-700);
+}
+
+.chipRemove {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-400);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+}
+
+.chipRemove:hover {
+  background: var(--line-200);
+  color: var(--ink-900);
+}
+
+/* ---------- Radio cards ---------- */
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.radio {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.radio:hover .card {
+  border-color: var(--ink-400);
+}
+
+.srOnly:checked + .card,
+.radio:hover .srOnly:checked + .card {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line-300);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 2px;
+}
+
+.dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.srOnly:checked + .card .dot {
+  border-color: var(--brand-600);
+}
+
+.srOnly:checked + .card .dot::after {
+  background: var(--brand-600);
+}
+
+.radioText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.radioLabel {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Slider ---------- */
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sliderHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--ink-600);
+}
+
+.readout {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail {
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.railTrack,
+.railFill {
+  position: absolute;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.railTrack {
+  right: 0;
+  background: var(--line-200);
+}
+
+.railFill {
+  background: var(--brand-600);
+}
+
+.range {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.range:disabled {
+  cursor: not-allowed;
+}
+
+.thumb {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--brand-600);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  pointer-events: none;
+}
+
+.range:focus-visible + .thumb {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Copy field ---------- */
+.copy {
+  display: flex;
+  border: 1px solid var(--line-300);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.copyValue {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 0 12px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  background: var(--canvas-50);
+  color: var(--ink-700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copyValue > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copyBtn {
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-left: 1px solid var(--line-300);
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--ink-900);
+  min-width: 72px;
+}
+
+.copyBtn:hover {
+  background: var(--canvas-50);
+}
+
+.copyBtn:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+
+.copied {
+  color: var(--success);
+}
+
+/* ---------- Code block ---------- */
+.code {
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--ink-900);
+  min-width: 0;
+}
+
+.codeBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.codeTab,
+.codeCopy {
+  height: 26px;
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink-400);
+}
+
+.codeTab {
+  padding: 0 10px;
+  font-weight: 500;
+}
+
+.codeTab:hover {
+  color: #fff;
+}
+
+.codeTab.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.codeCopy {
+  margin-left: auto;
+  padding: 0 8px;
+}
+
+.codeCopy:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.codeTab:focus-visible,
+.codeCopy:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.codeBody {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--line-200);
+  overflow: auto;
+  white-space: pre;
+}
+
+/* ---------- Showcase layout ---------- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  scroll-margin-top: 40px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-bottom: 8px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-500);
+  max-width: 720px;
+  line-height: 1.55;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid2,
+  .grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panelCard {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.panelCardWide {
+  padding: 28px;
+  gap: 20px;
+}
+
+.panelCardTall {
+  min-height: 380px;
+}
+
+.cardTitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.priceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--surface-100);
+  padding-top: 16px;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.priceNum {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--ink-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.priceOurs {
+  color: var(--brand-600);
+}
+
+.priceSub {
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.note {
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.noteWarn {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+/* Multi-select row checkbox (same 16px box as Checkbox) */
+.boxOn {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+}

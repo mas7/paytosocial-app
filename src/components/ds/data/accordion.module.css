@@ -1,0 +1,66 @@
+/* Accordion — from the design project's D.accordion (dash-ds3.js). */
+.accordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  border-bottom: 1px solid var(--surface-100);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.q {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-900);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.q:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chev {
+  flex: none;
+  color: var(--ink-500);
+  transition: transform 0.2s;
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.panelOpen {
+  grid-template-rows: 1fr;
+}
+
+.panelInner {
+  overflow: hidden;
+}
+
+.a {
+  padding: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-600);
+}

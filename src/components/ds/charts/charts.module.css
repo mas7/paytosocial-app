@@ -1,0 +1,568 @@
+/* Charts & analytics: stat tiles with sparklines, bar / line / donut / heatmap / rate bars, health strip.
+   One brand colour for the primary series; platform colours only where the platform is the dimension. */
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--font-mono);
+}
+
+.grid {
+  stroke: var(--line-200);
+}
+
+.axis {
+  fill: var(--ink-400);
+  font-size: 11px;
+}
+
+.axisSm {
+  fill: var(--ink-400);
+  font-size: 10px;
+}
+
+.bar {
+  fill: var(--brand-600);
+  transition: fill 0.12s;
+  cursor: default;
+}
+
+.barZero {
+  fill: var(--line-200);
+}
+
+.barHover {
+  fill: var(--brand-700);
+}
+
+.barFailed {
+  fill: var(--danger-line-strong);
+  cursor: default;
+}
+
+.line {
+  fill: none;
+  stroke: var(--brand-600);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.crosshair {
+  stroke: var(--line-300);
+  stroke-dasharray: 3 3;
+}
+
+.point {
+  fill: #fff;
+  stroke: var(--brand-600);
+  stroke-width: 2;
+}
+
+.reference {
+  stroke: var(--ink-400);
+  stroke-dasharray: 4 4;
+}
+
+.tipBox {
+  fill: var(--ink-900);
+}
+
+.tipText {
+  fill: #fff;
+  font-size: 11px;
+}
+
+.empty {
+  fill: var(--ink-500);
+  font-size: 12px;
+  font-family: var(--font-sans);
+}
+
+.emptyText {
+  font-size: 12px;
+  color: var(--ink-500);
+  text-align: center;
+}
+
+.skeleton {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--surface-100) 25%,
+    var(--line-200) 50%,
+    var(--surface-100) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+/* ---------- StatTile ---------- */
+.stat {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.statHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.statLabel {
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.statDelta {
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink-500);
+}
+
+.deltaUp {
+  color: var(--success);
+}
+
+.deltaDown {
+  color: var(--danger);
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.statValue {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statSub {
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+/* ---------- Donut ---------- */
+.donut {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.donutRing {
+  transform: rotate(-90deg);
+  flex: none;
+}
+
+.donutTrack {
+  fill: none;
+  stroke: var(--surface-100);
+  stroke-width: 14;
+}
+
+.donutArc {
+  fill: none;
+  stroke-width: 14;
+  transition: stroke-width 0.15s;
+  cursor: default;
+}
+
+.donutArcHover {
+  stroke-width: 18;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  transition: opacity 0.12s;
+}
+
+.legendDim {
+  opacity: 0.5;
+}
+
+.legendLabel {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legendCount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-600);
+}
+
+.legendPct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-400);
+  width: 36px;
+  text-align: right;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* ---------- PlatformMark ---------- */
+.mark {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* ---------- Heatmap ---------- */
+.heat {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+
+.heatCol {
+  font-size: 10px;
+  color: var(--ink-400);
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.heatRow {
+  font-size: 11px;
+  color: var(--ink-500);
+  font-family: var(--font-mono);
+}
+
+.heatCell {
+  height: 22px;
+  border-radius: 3px;
+  background: var(--surface-100);
+  outline-offset: -2px;
+}
+
+.heatCellHover {
+  outline: 2px solid var(--ink-900);
+}
+
+/* ---------- RateBars ---------- */
+.rates {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-sans);
+}
+
+.rateRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.rateLabel {
+  width: 76px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rateTrack {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-100);
+  overflow: hidden;
+  display: flex;
+}
+
+.rateOk {
+  height: 100%;
+  background: var(--brand-600);
+}
+
+.rateFail {
+  height: 100%;
+  background: var(--danger-line-strong);
+}
+
+.ratePct {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-600);
+  width: 40px;
+  text-align: right;
+}
+
+/* ---------- HealthStrip ---------- */
+.health {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  padding: 14px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  flex-wrap: wrap;
+  font-family: var(--font-sans);
+}
+
+.healthTitle {
+  font-weight: 600;
+  color: var(--ink-600);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.healthItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.healthDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.healthWarn {
+  background: var(--warning-dot);
+  animation: pulseDot 1.6s infinite;
+}
+
+.healthDown {
+  background: var(--danger);
+}
+
+.healthNote {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.healthNoteWarn {
+  color: var(--warning);
+}
+
+.healthNoteDown {
+  color: var(--danger);
+}
+
+/* ---------- Showcase ---------- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  scroll-margin-top: 40px;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-bottom: 8px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.lead {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-500);
+  max-width: 720px;
+  line-height: 1.55;
+}
+
+.chartHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.chartActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: none;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-100);
+  border-radius: var(--radius-lg);
+  gap: 2px;
+}
+
+.segBtn {
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-500);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.segOn {
+  color: var(--ink-900);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.statsGrid,
+.primaryGrid,
+.threeGrid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+.statsGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.primaryGrid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+.threeGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cardSub {
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-top: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.legendInline {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.legendInline > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendInline i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.captions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--ink-500);
+  line-height: 1.6;
+}
+
+.captions b {
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+@media (max-width: 900px) {
+  .statsGrid,
+  .primaryGrid,
+  .threeGrid,
+  .captions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chartHead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

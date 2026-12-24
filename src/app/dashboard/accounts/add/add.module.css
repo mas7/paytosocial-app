@@ -1,0 +1,276 @@
+/* Pick screen: full width like Accounts. Pages are tiles in a grid; what can be ticked leads, then what
+   cannot (with why), then what is already here. */
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stack {
+  display: grid;
+  gap: 24px;
+}
+
+.group {
+  display: grid;
+  gap: 12px;
+}
+
+.groupTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.groupTitle :global(.ds-mono-num),
+.toolbarLabel :global(.ds-mono-num) {
+  font-weight: 500;
+  color: var(--ink-500);
+}
+
+/* Select all and the actions, above the grid so they stay in reach on a long list */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.toolbarLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-700);
+}
+
+.toolbarActions {
+  display: flex;
+  gap: 8px;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.item {
+  display: flex;
+}
+
+/* A tile; for the ones you can tick, the whole tile is the checkbox's label. */
+.tile,
+.item .tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.item .tile {
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+
+.item .tile:hover {
+  border-color: var(--line-300);
+  background: var(--canvas-50);
+}
+
+.item .tileOn,
+.item .tileOn:hover {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+}
+
+.item .tile:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.tileBlocked {
+  background: var(--subsurface-50);
+  box-shadow: none;
+}
+
+.tileAdded {
+  box-shadow: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.reason {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--warning-text);
+}
+
+.addedTick {
+  flex: none;
+  color: var(--success);
+}
+
+.group > [role='alert'] {
+  margin: 0;
+}
+
+/* Nothing new to add: what to do instead of a form with nothing to tick */
+.nothing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px 24px;
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.nothing > div:first-child {
+  flex: 1 1 360px;
+}
+
+.nothingTitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.nothingText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-600);
+}
+
+.nothingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Missing a Page? — a footnote with its action, under the grids */
+.missing {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+.missing strong {
+  color: var(--ink-700);
+  font-weight: 600;
+}
+
+/* Loading: the shape of the tiles, not a spinner */
+.skeletonAvatar,
+.skeletonLines span {
+  background: linear-gradient(90deg, var(--surface-100), var(--line-200), var(--surface-100));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeletonAvatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.skeletonLines {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+.skeletonLines span {
+  height: 10px;
+  border-radius: 4px;
+  width: 60%;
+}
+
+.skeletonLines span + span {
+  width: 35%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonAvatar,
+  .skeletonLines span {
+    animation: none;
+  }
+
+  .item .tile {
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar {
+    top: 0;
+  }
+
+  .toolbarActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

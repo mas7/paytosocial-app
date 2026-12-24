@@ -1,0 +1,314 @@
+/* About Page - Neo-Brutalist Receipt Aesthetic */
+
+.aboutPage {
+  min-height: 100vh;
+  background: var(--bone);
+  padding: 120px 0 80px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* Header */
+.header {
+  margin-bottom: 80px;
+  text-align: center;
+}
+
+.stampHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  padding: 12px 24px;
+  background: var(--white);
+  border: 3px solid var(--black);
+  box-shadow: 6px 6px 0 var(--black);
+}
+
+.documentLabel {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.documentNumber {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 14px;
+  color: var(--black);
+  opacity: 0.5;
+}
+
+.headline {
+  font-family: var(--font-space-grotesk);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+
+.subheadline {
+  font-size: 20px;
+  color: var(--black);
+  opacity: 0.7;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.tearLine {
+  height: 3px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--black) 0px,
+    var(--black) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  margin-top: 40px;
+}
+
+/* Section */
+.section {
+  margin-bottom: 60px;
+}
+
+.sectionCard {
+  position: relative;
+  background: var(--white);
+  border: 3px solid var(--black);
+  padding: 48px;
+  box-shadow: 8px 8px 0 var(--black);
+}
+
+.sectionTitle {
+  font-family: var(--font-space-grotesk);
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sectionContent p {
+  font-size: 18px;
+  line-height: 1.8;
+  margin-bottom: 20px;
+  color: var(--black);
+}
+
+.sectionContent p:last-child {
+  margin-bottom: 0;
+}
+
+.sectionContent strong {
+  font-weight: 700;
+  color: var(--black);
+}
+
+.stamp {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  font-family: var(--font-space-grotesk);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border: 3px solid var(--electric-blue);
+  color: var(--electric-blue);
+  transform: rotate(12deg);
+  letter-spacing: 2px;
+}
+
+/* Values List */
+.valuesList {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.valueItem {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.valueNumber {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--electric-blue);
+  line-height: 1;
+  min-width: 80px;
+}
+
+.valueContent h3 {
+  font-family: var(--font-space-grotesk);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.valueContent p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--black);
+  margin: 0;
+}
+
+/* CTA Section */
+.ctaSection {
+  margin: 80px 0 60px;
+}
+
+.ctaCard {
+  position: relative;
+  background: var(--white);
+  border: 3px solid var(--black);
+  padding: 60px 48px;
+  text-align: center;
+  box-shadow: 8px 8px 0 var(--black);
+  overflow: hidden;
+}
+
+.ctaTitle {
+  font-family: var(--font-space-grotesk);
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.ctaText {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--black);
+  max-width: 500px;
+  margin: 0 auto 32px;
+}
+
+.ctaButton {
+  display: inline-block;
+  padding: 20px 48px;
+  background: var(--electric-blue);
+  color: var(--white);
+  font-family: var(--font-space-grotesk);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 3px solid var(--black);
+  box-shadow: 6px 6px 0 var(--black);
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.ctaButton:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0 var(--black);
+}
+
+.ctaButton:active {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 var(--black);
+}
+
+.approvedStamp {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  font-family: var(--font-space-grotesk);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 24px;
+  border: 3px solid var(--acid-green);
+  color: var(--acid-green);
+  transform: rotate(-12deg);
+  letter-spacing: 2px;
+}
+
+/* Back Link */
+.backLink {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.backLink a {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 14px;
+  color: var(--muted-grey);
+  text-decoration: none;
+  padding: 12px 24px;
+  border: 2px solid var(--muted-grey);
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+.backLink a:hover {
+  color: var(--black);
+  border-color: var(--black);
+  background: var(--white);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .aboutPage {
+    padding: 80px 0 60px;
+  }
+
+  .container {
+    padding: 0 24px;
+  }
+
+  .headline {
+    font-size: 48px;
+  }
+
+  .sectionCard {
+    padding: 32px 24px;
+  }
+
+  .sectionTitle {
+    font-size: 24px;
+  }
+
+  .valueNumber {
+    font-size: 36px;
+    min-width: 60px;
+  }
+
+  .ctaCard {
+    padding: 40px 24px;
+  }
+
+  .ctaTitle {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .headline {
+    font-size: 36px;
+  }
+
+  .stampHeader {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .valueItem {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stamp,
+  .approvedStamp {
+    position: static;
+    transform: rotate(0deg);
+    margin-top: 24px;
+    display: inline-block;
+  }
+}

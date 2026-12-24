@@ -1,0 +1,547 @@
+[
+    {
+        "method": "DELETE",
+        "path": "/api/v1/admin/impersonation",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/admin/operations/failed-jobs",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/admin/operations/failed-jobs/{uuid}/retry",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/admin/operations/health",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/admin/operations/probe",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/admin/operations/tasks/{task}/run",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/admin/platforms",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/admin/platforms/{platform}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/admin/users",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/admin/users/{user}/impersonate",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/batch",
+        "auth": "api_key"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/billing/checkout",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/billing/portal",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/billing/subscription",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/channels",
+        "auth": "api_key"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/contact",
+        "auth": "public"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/health",
+        "auth": "public"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/invitations/accept",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/invitations/{token}",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/me",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/me",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/me/export",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/me/notifications",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/me/notifications/read-all",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/me/notifications/{notification}/read",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/me/preferences",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/me/preferences",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/media",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/posts",
+        "auth": "api_key"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/posts",
+        "auth": "api_key"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/posts/{post}",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/posts/{post}",
+        "auth": "api_key"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/posts/{post}",
+        "auth": "api_key"
+    },
+    {
+        "method": "PUT",
+        "path": "/api/v1/posts/{post}",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/posts/{post}/analytics",
+        "auth": "api_key"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/posts/{post}/publish",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/social-accounts/oauth/{platform}/callback",
+        "auth": "public"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/social-accounts/threads/data-deletion",
+        "auth": "public"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/social-accounts/threads/data-deletion/{code}",
+        "auth": "public"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/social-accounts/threads/uninstall",
+        "auth": "public"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/webhooks",
+        "auth": "api_key"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/webhooks",
+        "auth": "api_key"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/webhooks/{webhook}",
+        "auth": "api_key"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/webhooks/{webhook}",
+        "auth": "api_key"
+    },
+    {
+        "method": "PUT",
+        "path": "/api/v1/webhooks/{webhook}",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/webhooks/{webhook}/deliveries",
+        "auth": "api_key"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/webhooks/{webhook}/deliveries/{delivery}/redeliver",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/workspaces/{workspace}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/analytics",
+        "auth": "api_key"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/analytics/outcomes",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/api-keys",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/api-keys",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/api-keys/{apiKey}/revoke",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/assistant/conversations",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/assistant/conversations/{conversation}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/assistant/conversations/{conversation}",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/assistant/messages",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/assistant/proposals/{proposal}/confirm",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/assistant/proposals/{proposal}/discard",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/assistant/rewrite",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/calendar",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/channels",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/channels/{channel}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/channels/{channel}/options/{name}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/connections",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/connections/{connection}",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/connections/{connection}/channels",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/connections/{connection}/destinations",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/connections/{connection}/refresh",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/home",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/invitations",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/invitations/{invitation}/cancel",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/invitations/{invitation}/reissue",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/media",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/members/{member}",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/workspaces/{workspace}/members/{member}",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/members/{member}/transfer-ownership",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/plan",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/posts",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/posts",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/posts/bulk-delete",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/posts/bulk-update",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/posts/{post}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/posts/{post}",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/workspaces/{workspace}/posts/{post}",
+        "auth": "session"
+    },
+    {
+        "method": "PUT",
+        "path": "/api/v1/workspaces/{workspace}/posts/{post}",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/posts/{post}/publish",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/publishing-targets/{target}/resolve",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/social-accounts/oauth/{platform?}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/social-accounts/oauth/{platform}/callback",
+        "auth": "public"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/social-accounts/platforms",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/team",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/templates",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/templates",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/templates/{template}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/templates/{template}",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/workspaces/{workspace}/templates/{template}",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/templates/{template}/use",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/webhooks",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/webhooks",
+        "auth": "session"
+    },
+    {
+        "method": "DELETE",
+        "path": "/api/v1/workspaces/{workspace}/webhooks/{webhook}",
+        "auth": "session"
+    },
+    {
+        "method": "PATCH",
+        "path": "/api/v1/workspaces/{workspace}/webhooks/{webhook}",
+        "auth": "session"
+    },
+    {
+        "method": "PUT",
+        "path": "/api/v1/workspaces/{workspace}/webhooks/{webhook}",
+        "auth": "session"
+    },
+    {
+        "method": "GET",
+        "path": "/api/v1/workspaces/{workspace}/webhooks/{webhook}/deliveries",
+        "auth": "session"
+    },
+    {
+        "method": "POST",
+        "path": "/api/v1/workspaces/{workspace}/webhooks/{webhook}/deliveries/{delivery}/redeliver",
+        "auth": "session"
+    }
+]

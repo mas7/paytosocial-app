@@ -1,0 +1,87 @@
+/* PayToSocial design tokens — from the Claude Design "Design System" artboard.
+   Foundations: colour, type, spacing (4px base), radius, shadow. */
+:root {
+  /* colour */
+  --brand-600: #1d4ed8; /* primary actions, links, selection, focus ring */
+  --brand-700: #1e40af; /* hover / pressed */
+  --brand-50: #eff4ff; /* selected rows, soft badges */
+  --brand-100: #dbe4ff; /* border on brand-50 surfaces, scheduled chips */
+  --brand-200: #bfdbfe; /* focus ring, bulk-bar dividers */
+  --ink-900: #0f172a;
+  --ink-700: #334155;
+  --ink-600: #475569;
+  --ink-500: #64748b;
+  --ink-400: #94a3b8;
+  --line-300: #cbd5e1; /* control borders */
+  --line-200: #e2e8f0;
+  --surface-100: #f1f5f9;
+  --canvas-50: #f8fafc;
+  --white: #fff;
+  /* semantic: solid / badge bg / alert bg / alert border / alert text */
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --success-soft: #f0fdf4;
+  --success-line: #bbf7d0;
+  --success-text: #166534;
+  --warning: #b45309;
+  --warning-dot: #f59e0b;
+  --warning-bg: #fef3c7;
+  --warning-soft: #fffbeb;
+  --warning-line: #fde68a;
+  --warning-text: #92400e;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --danger-soft: #fef2f2;
+  --danger-line: #fecaca;
+  --danger-line-strong: #fca5a5;
+  --danger-text: #991b1b;
+  --info: #6d28d9; /* AI / assistant */
+  --info-bg: #ede9fe;
+  --focus-ring: 0 0 0 3px #bfdbfe;
+  --focus-ring-danger: 0 0 0 3px #fecaca;
+  --subsurface-50: #fafbfc; /* expanded rows, composer footer */
+
+  /* type */
+  --font-sans: 'General Sans', system-ui, sans-serif;
+  --font-mono: 'Commit Mono', ui-monospace, Menlo, monospace;
+
+  /* spacing: 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* radius: controls 6 · cards 8 · panels & modals 12 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* shadow */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04); /* card */
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08); /* popover, toast */
+  --shadow-panel: 0 8px 24px rgba(15, 23, 42, 0.12); /* dropdown panels, menus */
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14); /* modal */
+
+  /* motion */
+  --motion-fast: 120ms;
+  --motion-overlay: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Type scale (from the Typography section). Apply as classes or copy the values. */
+.ds-display-xl { font-size: 56px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 600; }
+.ds-display-lg { font-size: 40px; line-height: 1.1; letter-spacing: -0.025em; font-weight: 600; }
+.ds-heading-lg { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; }
+.ds-heading-md { font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; font-weight: 600; }
+.ds-heading-sm { font-size: 16px; line-height: 1.4; letter-spacing: -0.01em; font-weight: 600; }
+.ds-body-lg { font-size: 17px; line-height: 1.6; font-weight: 400; }
+.ds-body-md { font-size: 14px; line-height: 1.55; font-weight: 400; }
+.ds-caption { font-size: 12px; line-height: 1.5; font-weight: 400; }
+/* every price and count: mono, tabular */
+.ds-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ds-mono-code { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; }

@@ -1,0 +1,45 @@
+/* Admin network switches. Tokens: src/styles/tokens.css. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.copy {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 13px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line-200);
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--ink-500);
+}

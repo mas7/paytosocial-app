@@ -1,0 +1,620 @@
+/* Overlays + navigation (see src/styles/tokens.css). Modal · Drawer · Toast · Tabs · Segmented · Menu · Tooltip */
+
+/* ---------- Modal / Drawer (native <dialog>: Esc, focus trap, top layer for free) ---------- */
+.dialog {
+  padding: 0;
+  border: 1px solid var(--line-200);
+  background: #fff;
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+}
+
+.dialog::backdrop {
+  background: rgba(15, 23, 42, 0.4);
+  animation: fadeIn 0.12s;
+}
+
+.modal {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  /* Tailwind's preflight zeroes the UA's `margin: auto` on <dialog>, which pins the modal
+     to the top-left corner. Restore it so showModal() centres the panel again. */
+  margin: auto;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  height: 100vh;
+  max-height: none;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: var(--shadow-lg);
+  animation: slideInRight 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawer .body {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.close {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--ink-500);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.close:hover {
+  background: var(--surface-100);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.drawer .footer {
+  margin-top: auto;
+}
+
+/* Helpers used by the API-key example: code field + amber warning box */
+.codeRow {
+  display: flex;
+  gap: 8px;
+}
+
+.code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 10px 12px;
+  background: var(--canvas-50);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.warn {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.warn svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ---------- Toast ---------- */
+.toasts {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  font-size: 14px;
+  line-height: 1.45;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+  animation: slideInRight 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toastIcon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toastSuccess .toastIcon {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.toastError .toastIcon {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.toastText {
+  flex: 1;
+  min-width: 0;
+}
+
+.toastTitle {
+  font-weight: 500;
+}
+
+.toastDesc {
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.toastDesc a {
+  font-weight: 500;
+}
+
+.toastClose {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--ink-400);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  flex: none;
+}
+
+.toastClose:hover {
+  color: var(--ink-900);
+}
+
+.toastAction {
+  align-items: center;
+  border: none;
+  background: var(--ink-900);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.toastAction .toastDesc {
+  color: var(--ink-400);
+}
+
+.toastActionBtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: none;
+}
+
+.toastActionBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.toastActionBtn:focus-visible,
+.toastClose:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* In-context variant (bottom-centre of a panel, e.g. calendar undo) */
+.toastInline {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--ink-900);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  font-size: 13px;
+  z-index: 25;
+  animation: popIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  white-space: nowrap;
+}
+
+.toastInline .toastActionBtn {
+  height: 26px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+/* ---------- Tabs (40px underline) ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line-200);
+}
+
+.tab {
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-500);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover {
+  color: var(--ink-900);
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.tabActive {
+  color: var(--ink-900);
+  border-bottom-color: var(--brand-600);
+}
+
+.tabCount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabActive .tabCount {
+  color: var(--brand-600);
+}
+
+/* ---------- Segmented control ---------- */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-100);
+  border-radius: var(--radius-lg);
+  gap: 2px;
+}
+
+.seg {
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-500);
+  background: transparent;
+  cursor: pointer;
+}
+
+.seg:hover {
+  color: var(--ink-900);
+}
+
+.seg:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.segActive {
+  color: var(--ink-900);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+}
+
+.segMono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Dropdown menu (220px) ---------- */
+.menuWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 40;
+  width: 220px;
+  margin: 0;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+  animation: slideDown 0.12s ease-out;
+}
+
+.menuItem {
+  padding: 8px 10px;
+  /* globals.css keeps buttons on one line; a long label wraps inside the 220px panel instead. */
+  white-space: normal;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  outline: none;
+  background: var(--surface-100);
+}
+
+.menuLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+}
+
+.menuLabel svg {
+  color: var(--ink-500);
+  flex: none;
+}
+
+.menuShortcut {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.menuDestructive {
+  color: var(--danger);
+}
+
+.menuDestructive .menuLabel svg {
+  color: currentColor;
+}
+
+.menuDestructive:hover,
+.menuDestructive:focus-visible {
+  background: var(--danger-soft);
+}
+
+.menuSep {
+  height: 1px;
+  background: var(--surface-100);
+  margin: 4px 0;
+}
+
+/* ---------- Tooltip (dark, 12px, 240 max, arrow) ---------- */
+.tipWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  background: var(--ink-900);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  width: max-content;
+  max-width: 240px;
+  font-family: var(--font-sans);
+  animation: fadeIn 0.12s;
+  pointer-events: none;
+}
+
+.tipArrow {
+  position: absolute;
+  left: 16px;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--ink-900);
+  transform: rotate(45deg);
+}
+
+/* ---------- Showcase ---------- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-500);
+  margin-bottom: 8px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-500);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.stage {
+  background: var(--surface-100);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  display: grid;
+  place-items: center;
+}
+
+/* Static preview of the modal (not a <dialog>) */
+.stage .modal {
+  animation: none;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.stack .toast,
+.stack .menu {
+  position: static;
+  animation: none;
+}
+
+.stack .tip {
+  position: relative;
+  bottom: auto;
+  animation: none;
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.tabBody {
+  font-size: 14px;
+  color: var(--ink-600);
+  min-height: 22px;
+}
+
+@media (max-width: 720px) {
+  .grid2,
+  .grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage,
+  .panel {
+    padding: 20px;
+  }
+
+  .stage .modal {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    justify-self: stretch;
+  }
+}

@@ -1,0 +1,220 @@
+# ============================================================
+# PayToSocial – local development stack
+#
+#   touch .env   # once
+#   docker compose up -d
+#
+# - app               : the Next.js frontend, `next dev` with the repo bind-mounted
+#                       (hot reload); it has no database and calls the Laravel API
+# - backend-db        : Postgres 16 for the Laravel API
+# - backend-web       : Laravel API with backend/ bind-mounted; installs Composer
+#                       dependencies, migrates, and seeds the admin on start
+# - backend-worker    : Horizon queue worker
+# - backend-scheduler : Laravel scheduler
+# - redis             : Laravel cache, sessions, and queues (internal only)
+# - mailpit           : catches every email the Laravel API sends; open
+#                       http://localhost:8025 to read them (SMTP is internal only)
+#
+# All services read the single root .env. Values below override it for
+# container-only settings such as database and Redis hostnames.
+#
+# node_modules, .next, and backend/vendor live in named volumes so the Linux
+# containers build their own native dependencies instead of using macOS ones.
+# Rebuild the Laravel image only when backend/Dockerfile changes:
+#   docker compose build backend-web
+# ============================================================
+
+name: paytosocial-dev
+
+services:
+  app:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      # The browser calls the Laravel API on the host port; server-rendered pages call it inside Docker.
+      NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-8000}
+      API_URL: http://backend-web:8000
+      NPM_CONFIG_FUND: "false"
+      WATCHPACK_POLLING: "true" # reliable file-watch hot reload across the bind mount
+    volumes:
+      - .:/app # bind-mount source → hot reload
+      - dev-node-modules:/app/node_modules # container-built deps (native!)
+      - dev-next:/app/.next # build cache
+    command: sh -c "npm install && npm run dev -- -H 0.0.0.0"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend-web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${BACKEND_POSTGRES_DB:-paytosocial_backend}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "${BACKEND_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - backend-pg-data-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    restart: unless-stopped
+
+  storage-credentials:
+    image: paytosocial-backend-dev
+    pull_policy: never
+    entrypoint: ["php", "-r"]
+    command:
+      - "foreach (['key', 'secret'] as $$name) { $$path = '/credentials/'.$$name; if (!file_exists($$path)) { file_put_contents($$path, bin2hex(random_bytes(32))); } }"
+    volumes:
+      - media-credentials:/credentials
+    restart: "no"
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.51
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export AWS_ACCESS_KEY_ID="$$(cat /credentials/key)"
+        export AWS_SECRET_ACCESS_KEY="$$(cat /credentials/secret)"
+        exec weed mini -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0 -bucket=paytosocial -filer.disableDirListing
+    volumes:
+      - seaweed-data:/data
+      - media-credentials:/credentials:ro
+    depends_on:
+      storage-credentials:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  backend-gateway:
+    image: nginx:1.28-alpine
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./docker/backend-gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend-web:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend-web:
+    build:
+      context: ./backend
+    image: paytosocial-backend-dev
+    working_dir: /app
+    env_file: &backend-env-file
+      - .env
+    environment: &backend-environment
+      DB_CONNECTION: pgsql
+      DB_HOST: backend-db
+      DB_PORT: 5432
+      DB_DATABASE: ${BACKEND_POSTGRES_DB:-paytosocial_backend}
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MEDIA_DISK: s3
+      PROFILE_IMAGE_URL: http://localhost:${BACKEND_PORT:-8000}/storage
+      AWS_ACCESS_KEY_ID_FILE: /run/media-credentials/key
+      AWS_SECRET_ACCESS_KEY_FILE: /run/media-credentials/secret
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: paytosocial
+      AWS_ENDPOINT: http://seaweedfs:8333
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+    volumes: &backend-volumes
+      - ./backend:/app # bind-mount source → edits apply without a rebuild
+      - backend-vendor:/app/vendor
+      - media-credentials:/run/media-credentials:ro
+    command: >
+      sh -c "composer install --no-interaction --prefer-dist --no-progress &&
+             php artisan migrate --force &&
+             php artisan db:seed --force &&
+             php artisan storage:link --force &&
+             php artisan serve --host=0.0.0.0 --port=8000"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    depends_on:
+      backend-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend-worker:
+    image: paytosocial-backend-dev
+    pull_policy: never
+    working_dir: /app
+    env_file: *backend-env-file
+    environment: *backend-environment
+    volumes: *backend-volumes
+    command: php artisan horizon
+    depends_on:
+      backend-web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend-scheduler:
+    image: paytosocial-backend-dev
+    pull_policy: never
+    working_dir: /app
+    env_file: *backend-env-file
+    environment: *backend-environment
+    volumes: *backend-volumes
+    command: php artisan schedule:work
+    depends_on:
+      backend-web:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dev-node-modules:
+  dev-next:
+  backend-pg-data-dev:
+  backend-vendor:
+  seaweed-data:
+  media-credentials:

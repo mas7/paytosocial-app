@@ -1,0 +1,621 @@
+{
+  "info": {
+    "name": "PayToSocial API v1",
+    "description": "The PayToSocial Laravel API. Set `base_url` (production https://api.paytosocial.com/api/v1, local http://localhost:8000/api/v1) and `api_key` (ptsl_live_..., created in Dashboard > Integrations > API keys).\n\n**Plan**: one $49/month subscription with a 30-day free trial. Without an active subscription or trial, writes return 402 SUBSCRIPTION_REQUIRED.\n\nEvery response has an `X-Request-ID` header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.paytosocial.com/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "ptsl_live_xxxxxxxxxxxxxxxxxxxx",
+      "type": "string"
+    },
+    {
+      "key": "workspace_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "channel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "post_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "webhook_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "delivery_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "List posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["posts"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false,
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false,
+                  "description": "1-100"
+                },
+                {
+                  "key": "sort",
+                  "value": "-created_at",
+                  "disabled": true,
+                  "description": "created_at, updated_at or scheduled_for; prefix - for descending"
+                },
+                {
+                  "key": "filter[status]",
+                  "value": "scheduled",
+                  "disabled": true,
+                  "description": "draft, scheduled, publishing, published, partially_published, failed"
+                },
+                {
+                  "key": "filter[channel_id]",
+                  "value": "{{channel_id}}",
+                  "disabled": true,
+                  "description": "Posts targeting this channel"
+                },
+                {
+                  "key": "filter[from]",
+                  "value": "2026-10-01T00:00:00Z",
+                  "disabled": true,
+                  "description": "Scheduled or created at/after"
+                },
+                {
+                  "key": "filter[to]",
+                  "value": "2026-10-31T23:59:59Z",
+                  "disabled": true,
+                  "description": "Scheduled or created at/before"
+                }
+              ]
+            },
+            "description": "Scope `posts:read`. Paginated, newest first by default."
+          }
+        },
+        {
+          "name": "Create post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts",
+              "host": ["{{base_url}}"],
+              "path": ["posts"]
+            },
+            "description": "Scope `posts:write`. Omit `scheduled_for` for a draft; a time must be at least five minutes ahead. `media_urls` must come from Upload media. Returns 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Hello from the PayToSocial API\",\n  \"targets\": [\n    {\n      \"channel_id\": \"{{channel_id}}\"\n    }\n  ],\n  \"scheduled_for\": \"2026-10-20T09:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get post",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Scope `posts:read`."
+          }
+        },
+        {
+          "name": "Update post",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Scope `posts:write`. PUT behaves the same. `scheduled_for: null` makes it a draft; `targets` replaces all targets. 409 once publishing has started.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Updated text\",\n  \"scheduled_for\": \"2026-10-21T09:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete post",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Scope `posts:write`. Draft, scheduled or failed posts only."
+          }
+        },
+        {
+          "name": "Publish post now",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}/publish",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}", "publish"]
+            },
+            "description": "Scope `posts:write`. Returns 202; outcomes arrive asynchronously (poll Get post or use webhooks)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batch",
+      "item": [
+        {
+          "name": "Run batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/batch",
+              "host": ["{{base_url}}"],
+              "path": ["batch"]
+            },
+            "description": "Scope `posts:write`. 1-100 operations on /v1/posts, each run independently; per-operation results.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operations\": [\n    {\n      \"id\": \"create-1\",\n      \"method\": \"POST\",\n      \"path\": \"/v1/posts\",\n      \"body\": {\n        \"content\": \"Batch post\",\n        \"targets\": [\n          {\n            \"channel_id\": \"{{channel_id}}\"\n          }\n        ],\n        \"scheduled_for\": \"2026-10-22T09:00:00Z\"\n      }\n    },\n    {\n      \"id\": \"reschedule\",\n      \"method\": \"PATCH\",\n      \"path\": \"/v1/posts/{{post_id}}\",\n      \"body\": {\n        \"scheduled_for\": \"2026-10-23T09:00:00Z\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "item": [
+        {
+          "name": "Upload media",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media",
+              "host": ["{{base_url}}"],
+              "path": ["media"]
+            },
+            "description": "Scope `media:write`. 1-10 files in `files[]`, 50 MB each; JPEG, PNG, GIF, WebP, MP4, MOV, AVI, WebM, MKV.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files[]",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Channels",
+      "item": [
+        {
+          "name": "List channels",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/channels",
+              "host": ["{{base_url}}"],
+              "path": ["channels"]
+            },
+            "description": "Scope `accounts:read`. Lists the workspace's channels (Facebook Pages, LinkedIn profiles and Company pages, X profiles…). Use a channel `id` as `targets[].channel_id`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "List webhooks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks"]
+            },
+            "description": "Scope `webhooks:read`."
+          }
+        },
+        {
+          "name": "Create webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks"]
+            },
+            "description": "Scope `webhooks:write`. The response is the only time `secret` (whsec_...) is shown. At most 10 per workspace.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.com/hooks/paytosocial\",\n  \"events\": [\n    \"post.published\",\n    \"post.failed\",\n    \"account.reconnect_required\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update webhook",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/{{webhook_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks", "{{webhook_id}}"]
+            },
+            "description": "Scope `webhooks:write`. PUT behaves the same. Any of url, events, status (active|disabled).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/{{webhook_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks", "{{webhook_id}}"]
+            },
+            "description": "Scope `webhooks:write`."
+          }
+        },
+        {
+          "name": "List deliveries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/{{webhook_id}}/deliveries?page=1&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks", "{{webhook_id}}", "deliveries"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false,
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "disabled": false,
+                  "description": "1-100"
+                }
+              ]
+            },
+            "description": "Scope `webhooks:read`. Newest first."
+          }
+        },
+        {
+          "name": "Redeliver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/{{webhook_id}}/deliveries/{{delivery_id}}/redeliver",
+              "host": ["{{base_url}}"],
+              "path": ["webhooks", "{{webhook_id}}", "deliveries", "{{delivery_id}}", "redeliver"]
+            },
+            "description": "Scope `webhooks:write`. Failed deliveries of active endpoints only; returns 202."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Workspace analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/workspaces/{{workspace_id}}/analytics?period=30d",
+              "host": ["{{base_url}}"],
+              "path": ["workspaces", "{{workspace_id}}", "analytics"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "30d",
+                  "disabled": false,
+                  "description": "7d, 30d, 90d or custom"
+                },
+                {
+                  "key": "from",
+                  "value": "2026-10-01",
+                  "disabled": true,
+                  "description": "Required for custom"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-10-13",
+                  "disabled": true,
+                  "description": "Required for custom"
+                },
+                {
+                  "key": "timezone",
+                  "value": "UTC",
+                  "disabled": true,
+                  "description": "IANA time zone"
+                }
+              ]
+            },
+            "description": "Scope `analytics:read`. `workspace_id` must be the key's own workspace."
+          }
+        },
+        {
+          "name": "Post analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}/analytics",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}", "analytics"]
+            },
+            "description": "Scope `posts:read`. Engagement metrics are null until they are collected."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing (dashboard session)",
+      "description": "These endpoints use the dashboard's session cookie, not an API key. They are listed for completeness; call them from a signed-in browser session.",
+      "item": [
+        {
+          "name": "Get subscription",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/billing/subscription",
+              "host": ["{{base_url}}"],
+              "path": ["billing", "subscription"]
+            },
+            "description": "Session cookie. The signed-in user's $49/month plan state.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Start checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/billing/checkout",
+              "host": ["{{base_url}}"],
+              "path": ["billing", "checkout"]
+            },
+            "description": "Session cookie. Returns 201 with a Stripe Checkout URL; 409 ALREADY_SUBSCRIBED.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Open billing portal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/billing/portal",
+              "host": ["{{base_url}}"],
+              "path": ["billing", "portal"]
+            },
+            "description": "Session cookie. Returns a Stripe billing portal URL; 409 BILLING_ACCOUNT_MISSING.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

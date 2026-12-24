@@ -1,0 +1,1869 @@
+openapi: 3.1.0
+info:
+  title: PayToSocial API
+  version: 2.0.0
+  description: |
+    The PayToSocial API lets your code create, schedule and publish posts to the channels
+    connected to a PayToSocial workspace, upload media, receive signed webhooks, and read
+    publishing analytics. A channel is one destination: a Facebook Page, a LinkedIn profile
+    or Company page, an Instagram business account, a YouTube channel, an X profile.
+    Channels are added in the dashboard; the API lists them with `GET /v1/channels`.
+
+    **Plan**: one subscription, $49/month, with a 30-day free trial. Every API feature is
+    included. While the workspace owner has neither an active subscription nor a running
+    trial, read requests keep working and every write request returns `402`
+    (`SUBSCRIPTION_REQUIRED`).
+
+    **Platforms**: X (Twitter), LinkedIn, Facebook, Instagram, Threads, YouTube, Pinterest
+    and TikTok. Publishing to Snapchat is not available.
+
+    ## Authentication
+
+    API-key endpoints take a workspace API key in the `Authorization` header:
+
+    ```
+    Authorization: Bearer ptsl_live_AbCdEfGhIjKlMnOpQrSt
+    ```
+
+    Keys are `ptsl_live_` followed by 20 letters or digits. Workspace owners
+    and admins create them in **Dashboard → Integrations → API keys**; the full key is shown
+    once. A key belongs to one workspace, carries a set of scopes, and can have an expiry date
+    and an IP allow-list. Revoked, expired or unknown keys get `401`. A request must not carry
+    both a key and a dashboard session cookie; such requests are rejected with `401`.
+
+    The billing endpoints are different: they act on the signed-in user's own subscription,
+    use the dashboard's session cookie, and do not accept API keys.
+
+    ## Request IDs
+
+    Every response carries an `X-Request-ID` header (`req_<uuid>`). Error bodies repeat it as
+    `error.request_id`. Include it when you contact support.
+
+    ## Rate limits
+
+    Creating and updating posts (`POST /v1/posts`, `PUT`/`PATCH /v1/posts/{post}`) and
+    `POST /v1/batch` allow 60 requests a minute per API key; their responses carry
+    `X-RateLimit-Limit` and `X-RateLimit-Remaining`. Saving a post checks Pinterest boards and
+    TikTok privacy levels with the platform, and those checks have their own per-workspace
+    budget. Other API-key endpoints have no per-key quota today. When you receive `429`
+    (`RATE_LIMIT_EXCEEDED`), wait for the `Retry-After` interval before retrying.
+
+    ## Errors
+
+    Errors share one envelope:
+
+    ```json
+    {
+      "error": {
+        "type": "validation_error",
+        "message": "The content field is required.",
+        "code": "VALIDATION_FAILED",
+        "request_id": "req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90",
+        "details": { "errors": { "content": ["The content field is required."] } }
+      }
+    }
+    ```
+
+    `details` only appears on validation errors. Branch on `type` and `code`, not on `message`.
+  contact:
+    name: PayToSocial Support
+    email: support@paytosocial.com
+  license:
+    name: Proprietary
+    url: https://paytosocial.com/terms
+
+servers:
+  - url: https://api.paytosocial.com/api
+    description: Production
+  - url: http://localhost:8000/api
+    description: Local or self-hosted Laravel API
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Posts
+    description: Create, schedule, update, publish and delete posts to several channels
+  - name: Batch
+    description: Run up to 100 post operations in one request
+  - name: Media
+    description: Upload images and videos to use in posts
+  - name: Channels
+    description: List the channels (Pages, profiles, accounts) connected to the workspace
+  - name: Webhooks
+    description: Manage webhook endpoints and inspect or redeliver deliveries
+  - name: Analytics
+    description: Publishing analytics for the workspace and for single posts
+  - name: Billing
+    description: The signed-in user's $49/month subscription (dashboard session only)
+
+paths:
+  /v1/posts:
+    get:
+      summary: List posts
+      description: Lists the workspace's posts with their targets, newest first by default.
+      operationId: listPosts
+      tags: [Posts]
+      x-required-scope: posts:read
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - name: limit
+          in: query
+          description: Posts per page
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: sort
+          in: query
+          description: Sort field; prefix with `-` for descending.
+          schema:
+            type: string
+            enum: [created_at, -created_at, updated_at, -updated_at, scheduled_for, -scheduled_for]
+            default: -created_at
+        - name: filter[status]
+          in: query
+          schema: { $ref: '#/components/schemas/PostStatus' }
+        - name: filter[channel_id]
+          in: query
+          description: Only posts with a target for this channel
+          schema: { type: string, format: uuid }
+        - name: filter[from]
+          in: query
+          description: Posts scheduled or created at or after this time
+          schema: { type: string, format: date-time }
+        - name: filter[to]
+          in: query
+          description: Posts scheduled or created at or before this time
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: A page of posts
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: object
+                    required: [posts, pagination]
+                    properties:
+                      posts:
+                        type: array
+                        items: { $ref: '#/components/schemas/Post' }
+                      pagination: { $ref: '#/components/schemas/Pagination' }
+        '400':
+          description: Unsupported filter or sort (`validation_error`, `HTTP_ERROR`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      summary: Create a post
+      description: |
+        Creates one post for one or more channels. Each channel becomes a publishing
+        target with its own status.
+
+        - Without `scheduled_for` (or with `null`) the post is a `draft`.
+        - With `scheduled_for` it is `scheduled`; the time must be at least five minutes
+          ahead, otherwise `422` with code `SCHEDULE_TOO_SOON`.
+        - Every `media_urls` entry must be a URL returned by `POST /v1/media` for this
+          workspace.
+        - Every channel must belong to the workspace and not be removed (otherwise `404`),
+          and its platform must support publishing.
+        - `platform_settings` are validated per platform; see `PlatformSettings`. Values with
+          choices are also checked against the channel's own options: a Pinterest `board_id`
+          (and `board_section_id`) the account does not have, or a TikTok `privacy_level` the
+          creator cannot post with right now, gives `422` on
+          `targets.{i}.platform_settings.{key}`. TikTok is asked on every save.
+        - When the channel must be reconnected (the channel or its login), those options
+          cannot be checked: `409` with code `CHANNEL_NEEDS_RECONNECT`. When PayToSocial has
+          lost access to the channel: `409` with code `CHANNEL_LOST_ACCESS`. Nothing is saved.
+
+        Creating a post queues the `post.created` webhook (and `post.scheduled` when scheduled).
+      operationId: createPost
+      tags: [Posts]
+      x-required-scope: posts:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePostRequest' }
+            examples:
+              scheduled:
+                summary: Scheduled to two channels
+                value:
+                  content: 'Our autumn release is live.'
+                  targets:
+                    - channel_id: '0f8e6c1a-3b9d-4c2e-8f71-2a5d9e4b7c10'
+                    - channel_id: '7a2c4e91-5d3f-4b8a-9e60-1c7f3a8d2b54'
+                      platform_settings:
+                        privacy_level: PUBLIC_TO_EVERYONE
+                  media_urls:
+                    - 'https://api.paytosocial.com/storage/media/3f1e.../launch.mp4'
+                  scheduled_for: '2026-10-20T09:00:00Z'
+              draft:
+                summary: Draft
+                value:
+                  content: 'Draft for review'
+                  targets:
+                    - channel_id: '0f8e6c1a-3b9d-4c2e-8f71-2a5d9e4b7c10'
+      responses:
+        '201':
+          description: Post created
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/posts/{post}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    get:
+      summary: Get a post
+      operationId: getPost
+      tags: [Posts]
+      x-required-scope: posts:read
+      responses:
+        '200':
+          description: The post with its targets
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Update a post
+      description: |
+        Updates a post that has not started publishing. Send only the fields to change;
+        `PUT` and `PATCH` behave the same.
+
+        - `scheduled_for: null` turns the post back into a draft; a time schedules it (at
+          least five minutes ahead).
+        - `targets` replaces every target of the post. Their settings are checked as on create,
+          including against the channel's own options (`422`, or `409`
+          `CHANNEL_NEEDS_RECONNECT` / `CHANNEL_LOST_ACCESS` when the channel must be reconnected
+          or PayToSocial has lost access to it).
+        - Posts that are `publishing`, `published` or `partially_published` cannot be changed
+          (`409`, `domain_error`).
+      operationId: updatePost
+      tags: [Posts]
+      x-required-scope: posts:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdatePostRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/PostUpdated' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      summary: Update a post (partial)
+      description: Same as `PUT /v1/posts/{post}`.
+      operationId: patchPost
+      tags: [Posts]
+      x-required-scope: posts:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdatePostRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/PostUpdated' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      summary: Delete a post
+      description: |
+        Deletes a `draft`, `scheduled` or `failed` post and queues the `post.deleted` webhook.
+        Posts that are publishing or (partially) published cannot be deleted (`409`).
+      operationId: deletePost
+      tags: [Posts]
+      x-required-scope: posts:write
+      responses:
+        '200':
+          description: Post deleted
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message]
+                properties:
+                  success: { type: boolean, const: true }
+                  message: { type: string, example: 'Post deleted successfully' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/posts/{post}/publish:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    post:
+      summary: Publish a post now
+      description: |
+        Queues delivery to every target that has not been delivered yet and returns `202`
+        with the post in its new state. Failed targets are retried; `published` targets and
+        targets whose outcome is unknown (`reconciliation_required`) are never sent again.
+        Publishing an already published post changes nothing.
+
+        Send `target_ids` to retry only some failed targets (for example after reconnecting
+        one channel); the post's other targets are left as they are. Every id must be a
+        `failed` target of this post, otherwise `422`.
+
+        Results arrive asynchronously: poll `GET /v1/posts/{post}` or subscribe to the
+        `post.publishing`, `post.published` and `post.failed` webhooks.
+
+        During a free trial the workspace owner must have verified their email address,
+        otherwise `403` with code `EMAIL_VERIFICATION_REQUIRED`.
+      operationId: publishPost
+      tags: [Posts]
+      x-required-scope: posts:write
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target_ids:
+                  type: array
+                  description: Failed targets of this post to retry; omit to send every target not yet delivered.
+                  minItems: 1
+                  maxItems: 50
+                  items: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Publishing started
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/posts/{post}/analytics:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    get:
+      summary: Get post analytics
+      description: |
+        Publishing results for one post: each target's outcome, the time from the scheduled
+        (or creation) time to publication, and the total delivery attempts. Engagement
+        metrics are not collected yet, so every `metrics` field is `null`.
+      operationId: getPostAnalytics
+      tags: [Analytics]
+      x-required-scope: posts:read
+      responses:
+        '200':
+          description: Post analytics
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { $ref: '#/components/schemas/PostAnalytics' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/batch:
+    post:
+      summary: Run post operations in bulk
+      description: |
+        Runs 1–100 create, update and delete operations on posts in order. Each operation
+        runs on its own: one failing does not undo or stop the others, so the request
+        returns `200` with a per-operation result.
+
+        | `method` | `path` | `body` |
+        |---|---|---|
+        | `POST` | `/v1/posts` | same as `POST /v1/posts` |
+        | `PUT` or `PATCH` | `/v1/posts/{post}` | same as `PATCH /v1/posts/{post}` |
+        | `DELETE` | `/v1/posts/{post}` | not used |
+
+        Paths may also be written with the `/api` prefix (`/api/v1/posts`). Bodies are
+        validated before anything runs; an invalid body fails the whole request with `422`
+        and field names like `operations.2.body.content`.
+      operationId: runBatch
+      tags: [Batch]
+      x-required-scope: posts:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchRequest' }
+            example:
+              operations:
+                - id: 'monday'
+                  method: POST
+                  path: /v1/posts
+                  body:
+                    content: 'Monday tip'
+                    targets:
+                      - channel_id: '0f8e6c1a-3b9d-4c2e-8f71-2a5d9e4b7c10'
+                    scheduled_for: '2026-10-19T09:00:00Z'
+                - id: 'reschedule'
+                  method: PATCH
+                  path: /v1/posts/9b1d3f7e-2c4a-4e8b-a6d0-5f3c7e1a9b24
+                  body:
+                    scheduled_for: '2026-10-21T09:00:00Z'
+                - id: 'cleanup'
+                  method: DELETE
+                  path: /v1/posts/4c8a2e6f-1b3d-4f9a-8e72-6d0b5c3a1f87
+      responses:
+        '200':
+          description: Per-operation results
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: object
+                    required: [results, summary]
+                    properties:
+                      results:
+                        type: array
+                        items: { $ref: '#/components/schemas/BatchResult' }
+                      summary:
+                        type: object
+                        required: [total, succeeded, failed]
+                        properties:
+                          total: { type: integer }
+                          succeeded: { type: integer }
+                          failed: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/media:
+    post:
+      summary: Upload media
+      description: |
+        Uploads 1–10 files (field `files[]`, at most 50 MB each) to the workspace's media
+        storage and returns their public URLs for `media_urls`.
+
+        Accepted types: `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `video/mp4`,
+        `video/quicktime`, `video/x-msvideo`, `video/avi`, `video/msvideo`, `video/webm`,
+        `video/x-matroska`. Empty files are rejected.
+      operationId: uploadMedia
+      tags: [Media]
+      x-required-scope: media:write
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items: { type: string, format: binary }
+      responses:
+        '200':
+          description: Files stored
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: object
+                    required: [files, total]
+                    properties:
+                      files:
+                        type: array
+                        items: { $ref: '#/components/schemas/MediaFile' }
+                      total: { type: integer, example: 1 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/channels:
+    get:
+      summary: List channels
+      description: |
+        Lists the workspace's channels, newest first: each Facebook Page, LinkedIn profile or
+        Company page, Instagram business account, YouTube channel and so on that posts can go
+        to. Removed channels and channels on a platform PayToSocial has switched off are left
+        out. Use a channel's `id` as `targets[].channel_id`. Channels are added in the
+        dashboard; the API cannot start an OAuth connection. Tokens are never returned.
+
+        Each channel carries `scheduled_posts`, and `unhealthy_scheduled_posts` counts the
+        scheduled posts that will fail unless someone acts: `needs_reconnect` for posts going to
+        a channel that must be reconnected (the channel or its login), `lost_access` for posts
+        going to a channel PayToSocial has lost access to. A post going to both kinds counts in
+        both.
+      operationId: listChannels
+      tags: [Channels]
+      x-required-scope: accounts:read
+      responses:
+        '200':
+          description: The workspace's channels
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: object
+                    required: [channels, total, unhealthy_scheduled_posts]
+                    properties:
+                      channels:
+                        type: array
+                        items: { $ref: '#/components/schemas/Channel' }
+                      total: { type: integer }
+                      unhealthy_scheduled_posts:
+                        type: object
+                        description: Distinct scheduled posts with a pending target on a channel in that state
+                        required: [needs_reconnect, lost_access]
+                        properties:
+                          needs_reconnect: { type: integer, minimum: 0 }
+                          lost_access: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/webhooks:
+    get:
+      summary: List webhook endpoints
+      operationId: listWebhooks
+      tags: [Webhooks]
+      x-required-scope: webhooks:read
+      responses:
+        '200':
+          description: Webhook endpoints, oldest first
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: object
+                    required: [webhooks, total]
+                    properties:
+                      webhooks:
+                        type: array
+                        items: { $ref: '#/components/schemas/Webhook' }
+                      total: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      summary: Create a webhook endpoint
+      description: |
+        Adds an endpoint (at most 10 per workspace; more returns `422` with code
+        `WEBHOOK_LIMIT_REACHED`). The response is the only time the signing `secret` is
+        shown; store it.
+
+        The URL must be `http` or `https` (`https` in production), carry no username or
+        password, and resolve only to public addresses. Private, loopback, link-local and
+        similar addresses are refused.
+      operationId: createWebhook
+      tags: [Webhooks]
+      x-required-scope: webhooks:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, events]
+              properties:
+                url: { type: string, format: uri, maxLength: 2048 }
+                events:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items: { $ref: '#/components/schemas/WebhookEventType' }
+            example:
+              url: 'https://example.com/hooks/paytosocial'
+              events: [post.published, post.failed, account.reconnect_required]
+      responses:
+        '201':
+          description: Endpoint created; includes the secret
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { $ref: '#/components/schemas/WebhookWithSecret' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/webhooks/{webhook}:
+    parameters:
+      - $ref: '#/components/parameters/WebhookId'
+    put:
+      summary: Update a webhook endpoint
+      description: |
+        Changes the URL, the events, or the status (`active` or `disabled`). `PUT` and
+        `PATCH` behave the same and every field is optional. A new URL, or turning the
+        endpoint back to `active`, resets `failure_count` to 0.
+      operationId: updateWebhook
+      tags: [Webhooks]
+      x-required-scope: webhooks:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateWebhookRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/WebhookUpdated' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      summary: Update a webhook endpoint (partial)
+      description: Same as `PUT /v1/webhooks/{webhook}`.
+      operationId: patchWebhook
+      tags: [Webhooks]
+      x-required-scope: webhooks:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateWebhookRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/WebhookUpdated' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      summary: Delete a webhook endpoint
+      operationId: deleteWebhook
+      tags: [Webhooks]
+      x-required-scope: webhooks:write
+      responses:
+        '200':
+          description: Endpoint deleted
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message]
+                properties:
+                  success: { type: boolean, const: true }
+                  message: { type: string, example: 'Webhook deleted successfully' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/webhooks/{webhook}/deliveries:
+    parameters:
+      - $ref: '#/components/parameters/WebhookId'
+    get:
+      summary: List deliveries
+      description: The endpoint's deliveries, newest first.
+      operationId: listWebhookDeliveries
+      tags: [Webhooks]
+      x-required-scope: webhooks:read
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: A page of deliveries
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: object
+                    required: [deliveries, pagination]
+                    properties:
+                      deliveries:
+                        type: array
+                        items: { $ref: '#/components/schemas/WebhookDelivery' }
+                      pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/webhooks/{webhook}/deliveries/{delivery}/redeliver:
+    parameters:
+      - $ref: '#/components/parameters/WebhookId'
+      - name: delivery
+        in: path
+        required: true
+        description: Delivery ID
+        schema: { type: string, format: uuid }
+    post:
+      summary: Redeliver a failed delivery
+      description: |
+        Sends a `failed` delivery again with a fresh set of retries. The event ID
+        (`webhook-id`) and body stay the same, so receivers can recognise the duplicate.
+        Only failed deliveries of an `active` endpoint qualify; anything else returns `409`
+        with code `DELIVERY_NOT_REDELIVERABLE`.
+      operationId: redeliverWebhookDelivery
+      tags: [Webhooks]
+      x-required-scope: webhooks:write
+      responses:
+        '202':
+          description: Redelivery queued
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { $ref: '#/components/schemas/WebhookDelivery' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/SubscriptionRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/workspaces/{workspace}/analytics:
+    parameters:
+      - name: workspace
+        in: path
+        required: true
+        description: The API key's own workspace ID. Any other workspace returns `404`.
+        schema: { type: string, format: uuid }
+    get:
+      summary: Get workspace analytics
+      description: |
+        Post counts, per-platform outcomes and a daily timeline for posts created in the
+        period. `platforms` counts each post once per target channel, using that target's
+        own outcome.
+      operationId: getWorkspaceAnalytics
+      tags: [Analytics]
+      x-required-scope: analytics:read
+      parameters:
+        - name: period
+          in: query
+          schema: { type: string, enum: ['7d', '30d', '90d', custom], default: '30d' }
+        - name: from
+          in: query
+          description: First day; required when `period=custom`
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Last day (on or after `from`); required when `period=custom`
+          schema: { type: string, format: date }
+        - name: timezone
+          in: query
+          description: IANA time zone for day boundaries
+          schema: { type: string, default: UTC, example: Asia/Dubai }
+      responses:
+        '200':
+          description: Workspace analytics
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { $ref: '#/components/schemas/WorkspaceAnalytics' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/billing/subscription:
+    get:
+      summary: Get the subscription
+      description: |
+        The signed-in user's plan state. Dashboard session only; API keys are not accepted.
+        Renewal dates and invoices live in the Stripe billing portal.
+      operationId: getSubscription
+      tags: [Billing]
+      security:
+        - SessionCookie: []
+      responses:
+        '200':
+          description: Subscription state
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Subscription' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/billing/checkout:
+    post:
+      summary: Start Stripe Checkout
+      description: |
+        Creates a Stripe Checkout session for the $49/month plan and returns its URL. The
+        plan, price and quantity are fixed on the server: sending `price`, `price_id`,
+        `amount`, `quantity`, `workspaces`, `seats`, `channels` or `posts` returns `422`.
+        Users who already subscribe get `409` with code `ALREADY_SUBSCRIBED`.
+      operationId: createCheckout
+      tags: [Billing]
+      security:
+        - SessionCookie: []
+      responses:
+        '201':
+          description: Checkout session created
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RedirectUrl' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /v1/billing/portal:
+    post:
+      summary: Open the Stripe billing portal
+      description: |
+        Returns a Stripe billing portal URL for updating the card, viewing invoices or
+        cancelling. Users without a Stripe customer yet get `409` with code
+        `BILLING_ACCOUNT_MISSING`.
+      operationId: createBillingPortal
+      tags: [Billing]
+      security:
+        - SessionCookie: []
+      responses:
+        '200':
+          description: Portal session created
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RedirectUrl' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+webhooks:
+  event:
+    post:
+      summary: Webhook event
+      description: |
+        PayToSocial sends each subscribed event as a JSON `POST` to your endpoint, signed
+        with [Standard Webhooks](https://www.standardwebhooks.com/) v1:
+
+        - `webhook-id`: the event ID (`msg_<ulid>`); the same for every endpoint and every
+          retry of one event. Use it to drop duplicates.
+        - `webhook-timestamp`: Unix seconds of this attempt.
+        - `webhook-signature`: `v1,<base64 HMAC-SHA256>` of `{webhook-id}.{webhook-timestamp}.{raw body}`,
+          keyed with the base64-decoded part of your secret after `whsec_`.
+
+        Respond with any `2xx` within 15 seconds. Redirects are not followed. A `410 Gone`
+        disables the endpoint. Any other outcome is retried after about 1 minute, 5 minutes,
+        30 minutes, 2 hours, 6 hours and 12 hours (plus up to 10% jitter, or longer if you
+        send `Retry-After`, capped at one day); after the seventh attempt the delivery is
+        `failed`. Ten failed deliveries in a row set the endpoint to `failed` and email the
+        workspace owner and admins. Nothing is sent while the workspace has no active
+        subscription or trial.
+      parameters:
+        - name: webhook-id
+          in: header
+          required: true
+          schema: { type: string, example: 'msg_01JA4ZQ3V8T6M2N9K5R7C1B0XY' }
+        - name: webhook-timestamp
+          in: header
+          required: true
+          schema: { type: string, example: '1760342400' }
+        - name: webhook-signature
+          in: header
+          required: true
+          schema: { type: string, example: 'v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookEvent' }
+      responses:
+        '200':
+          description: Any 2xx marks the delivery as succeeded
+        '410':
+          description: Disables the endpoint
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: ptsl_live_…
+      description: |
+        A workspace API key: `ptsl_live_` plus 20 letters or digits. Each
+        endpoint lists the scope it needs in `x-required-scope`; a key with the `admin` scope
+        passes every scope check. Missing scope returns `403`.
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: paytosocial-session
+      description: |
+        The PayToSocial dashboard's Laravel session (Sanctum SPA authentication). Only the
+        billing endpoints use it. Browser clients first call `GET /sanctum/csrf-cookie` and
+        send the `XSRF-TOKEN` cookie value back in the `X-XSRF-TOKEN` header.
+
+  headers:
+    RequestId:
+      description: Unique request ID, also returned as `error.request_id`
+      schema: { type: string, example: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90' }
+
+  parameters:
+    PostId:
+      name: post
+      in: path
+      required: true
+      description: Post ID
+      schema: { type: string, format: uuid }
+    WebhookId:
+      name: webhook
+      in: path
+      required: true
+      description: Webhook endpoint ID
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      description: Page number
+      schema: { type: integer, minimum: 1, default: 1 }
+
+  schemas:
+    PostStatus:
+      type: string
+      description: |
+        `draft` and `scheduled` posts can be edited. Once publishing starts the status
+        summarises the targets: `publishing` while any target is pending, publishing or
+        processing; then `published` (all targets), `partially_published` (some) or
+        `failed` (none).
+      enum: [draft, scheduled, publishing, published, partially_published, failed]
+
+    TargetStatus:
+      type: string
+      description: |
+        `processing` means the platform accepted the upload and is still working on it.
+        `reconciliation_required` means the outcome is unknown; it is never resent
+        automatically and is resolved by a workspace member in the dashboard.
+      enum: [pending, publishing, processing, published, failed, reconciliation_required]
+
+    Platform:
+      type: string
+      enum: [twitter, facebook, instagram, linkedin, youtube, tiktok, pinterest, snapchat, threads]
+
+    Post:
+      type: object
+      required:
+        [
+          id,
+          user_id,
+          workspace_id,
+          content,
+          media_urls,
+          status,
+          scheduled_for,
+          published_at,
+          targets,
+          created_at,
+          updated_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        user_id:
+          type: string
+          format: uuid
+          description: The author; for API-created posts, the user who created the API key
+        workspace_id: { type: string, format: uuid }
+        content: { type: string }
+        media_urls:
+          type: array
+          items: { type: string, format: uri }
+        status: { $ref: '#/components/schemas/PostStatus' }
+        scheduled_for: { type: [string, 'null'], format: date-time }
+        published_at:
+          type: [string, 'null']
+          format: date-time
+          description: Latest target publication time, once any target is published
+        targets:
+          type: array
+          items: { $ref: '#/components/schemas/PublishingTarget' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    PublishingTarget:
+      type: object
+      required:
+        [
+          id,
+          channel_id,
+          platform,
+          status,
+          platform_settings,
+          external_post_id,
+          external_url,
+          error_code,
+          error_message,
+          attempts,
+          published_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        channel_id: { type: string, format: uuid }
+        platform: { $ref: '#/components/schemas/Platform' }
+        status: { $ref: '#/components/schemas/TargetStatus' }
+        platform_settings:
+          type: object
+          description: The settings sent for this target (empty object when none)
+        external_post_id: { type: [string, 'null'] }
+        external_url: { type: [string, 'null'], format: uri }
+        error_code:
+          type: [string, 'null']
+          description: |
+            Why the target failed. A channel that cannot be published to fails without the
+            platform being called: `CHANNEL_NEEDS_RECONNECT` (the channel or its login must be
+            reconnected), `CHANNEL_LOST_ACCESS` (PayToSocial no longer has access to it; check
+            its permissions on the platform, then reconnect it), or `ACCOUNT_DISCONNECTED` (the
+            channel was removed while the post was publishing). Other codes come from the
+            platform, such as `PLATFORM_AUTHENTICATION_EXPIRED` or `PLATFORM_RATE_LIMITED`.
+        error_message: { type: [string, 'null'] }
+        attempts: { type: integer }
+        published_at: { type: [string, 'null'], format: date-time }
+
+    TargetInput:
+      type: object
+      required: [channel_id]
+      additionalProperties: false
+      properties:
+        channel_id:
+          type: string
+          format: uuid
+          description: A channel of this workspace (from `GET /v1/channels`); each channel at most once per post
+        platform_settings: { $ref: '#/components/schemas/PlatformSettings' }
+
+    PlatformSettings:
+      type: object
+      description: |
+        Settings for the target's platform. Keys a platform does not support are rejected
+        with `422`. X, LinkedIn, Facebook and Threads take no settings: a Facebook Page or
+        LinkedIn Company page is its own channel. Values with choices are checked against the
+        channel's own options when the post is saved (`422` for one it cannot use).
+      oneOf:
+        - $ref: '#/components/schemas/TikTokSettings'
+        - $ref: '#/components/schemas/YouTubeSettings'
+        - $ref: '#/components/schemas/PinterestSettings'
+        - $ref: '#/components/schemas/InstagramSettings'
+        - type: object
+          maxProperties: 0
+          description: No settings
+
+    TikTokSettings:
+      type: object
+      required: [privacy_level]
+      additionalProperties: false
+      properties:
+        privacy_level:
+          type: string
+          enum: [PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY]
+          description: Must be one of the levels TikTok currently offers this creator; checked with TikTok on every save
+        disable_comment:
+          type: boolean
+          description: '`false` is refused when the creator has turned comments off on TikTok'
+        disable_duet:
+          type: boolean
+          description: '`false` is refused when the creator has turned Duet off on TikTok'
+        disable_stitch:
+          type: boolean
+          description: '`false` is refused when the creator has turned Stitch off on TikTok'
+        brand_content_toggle: { type: boolean }
+        brand_organic_toggle: { type: boolean }
+
+    YouTubeSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        privacy: { type: string, enum: [public, private, unlisted] }
+
+    PinterestSettings:
+      type: object
+      required: [board_id]
+      additionalProperties: false
+      properties:
+        board_id:
+          type: string
+          maxLength: 64
+          description: One of the Pinterest account's boards; a board it does not have gives `422`
+        board_section_id:
+          type: string
+          maxLength: 64
+          description: Optional; a section of that board
+
+    InstagramSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        post_type:
+          type: string
+          enum: [post, reel, story]
+          default: post
+          description: |
+            `post`: images, a carousel, or one video as a Reel. `reel`: exactly one video.
+            `story`: exactly one image or video, published without a caption. Media that does
+            not fit fails the target at publish time (`PUBLISH_REQUEST_INVALID`).
+
+    CreatePostRequest:
+      type: object
+      required: [content, targets]
+      properties:
+        content: { type: string, minLength: 1, maxLength: 10000 }
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TargetInput' }
+        media_urls:
+          type: array
+          maxItems: 10
+          description: URLs returned by `POST /v1/media` for this workspace
+          items: { type: string, format: uri, maxLength: 2048 }
+        scheduled_for:
+          type: [string, 'null']
+          format: date-time
+          description: Omit or `null` for a draft; otherwise at least five minutes from now
+
+    UpdatePostRequest:
+      type: object
+      minProperties: 1
+      properties:
+        content: { type: string, minLength: 1, maxLength: 10000 }
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: Replaces all of the post's targets
+          items: { $ref: '#/components/schemas/TargetInput' }
+        media_urls:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uri, maxLength: 2048 }
+        scheduled_for:
+          type: [string, 'null']
+          format: date-time
+          description: '`null` makes the post a draft; a time (five or more minutes ahead) schedules it'
+
+    PostEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: '#/components/schemas/Post' }
+
+    Pagination:
+      type: object
+      required: [total, page, limit, total_pages, has_next_page, has_previous_page]
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        total_pages: { type: integer }
+        has_next_page: { type: boolean }
+        has_previous_page: { type: boolean }
+
+    BatchRequest:
+      type: object
+      required: [operations]
+      properties:
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [method, path]
+            properties:
+              id:
+                type: string
+                description: Your own reference, echoed back in the result
+              method: { type: string, enum: [POST, PUT, PATCH, DELETE] }
+              path:
+                type: string
+                example: /v1/posts/9b1d3f7e-2c4a-4e8b-a6d0-5f3c7e1a9b24
+              body:
+                type: object
+                description: '`CreatePostRequest` for `POST`, `UpdatePostRequest` for `PUT`/`PATCH`'
+
+    BatchResult:
+      type: object
+      required: [id, status, success]
+      properties:
+        id: { type: [string, 'null'] }
+        status:
+          type: integer
+          description: The HTTP status the operation would have had on its own
+          example: 201
+        success: { type: boolean }
+        data:
+          description: The post (create/update) or `{message, post_id}` (delete), on success
+          oneOf:
+            - $ref: '#/components/schemas/Post'
+            - type: object
+              properties:
+                message: { type: string, example: 'Post deleted successfully' }
+                post_id: { type: string, format: uuid }
+        error:
+          type: object
+          description: >-
+            On failure: the same type, message and code the matching single request returns
+            (a missing post is `not_found_error` / `NOT_FOUND`). Unexpected failures are
+            `server_error` / `INTERNAL_ERROR` with a generic message.
+          properties:
+            type: { type: string }
+            message: { type: string }
+            code: { type: string }
+
+    MediaFile:
+      type: object
+      required: [url, filename, size, type]
+      properties:
+        url: { type: string, format: uri }
+        filename: { type: string, example: launch.mp4 }
+        size: { type: integer, description: Bytes }
+        type: { type: string, example: video/mp4 }
+
+    Channel:
+      type: object
+      description: One destination posts are published to, reached through a login ("connected via").
+      required:
+        [
+          id,
+          platform,
+          kind,
+          name,
+          handle,
+          avatar_url,
+          status,
+          health_status,
+          token_expires_at,
+          last_post_at,
+          scheduled_posts,
+          connection,
+          created_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        platform: { $ref: '#/components/schemas/Platform' }
+        kind:
+          type: string
+          enum: [page, organization, profile, business_account, channel, group]
+          description: '`page` a Facebook Page, `organization` a LinkedIn Company page, `business_account` an Instagram account, `channel` a YouTube channel'
+        name: { type: string }
+        handle: { type: [string, 'null'] }
+        avatar_url: { type: [string, 'null'], format: uri }
+        status:
+          type: string
+          enum: [active, needs_reconnect, lost_access]
+        health_status:
+          type: string
+          enum: [healthy, needs_attention, disconnected]
+          description: |
+            `needs_attention` when the channel or its login must be reconnected, or when its
+            access runs out (`token_expires_at`) within 7 days; `disconnected` once it has run out.
+        token_expires_at:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            When the channel's access runs out. For a login whose short-lived access token is
+            refreshed automatically (X, TikTok, YouTube, LinkedIn and Pinterest logins with a
+            valid refresh token) this is the refresh token's expiry, and null when it has none.
+            Otherwise it is the expiry of the token the channel publishes with.
+        last_post_at: { type: [string, 'null'], format: date-time }
+        scheduled_posts:
+          type: integer
+          minimum: 0
+          description: Scheduled posts still to go to this channel (a pending target); drafts and published posts are not counted
+        connection:
+          type: [object, 'null']
+          description: The login the channel is reached through
+          required: [id, provider, name, status]
+          properties:
+            id: { type: string, format: uuid }
+            provider:
+              type: string
+              enum:
+                [facebook_login, instagram_login, linkedin, google, pinterest, tiktok, x, threads]
+            name: { type: string }
+            status: { type: string, enum: [active, needs_reconnect] }
+        created_at: { type: string, format: date-time }
+
+    WebhookEventType:
+      type: string
+      enum:
+        - post.created
+        - post.scheduled
+        - post.publishing
+        - post.published
+        - post.failed
+        - post.deleted
+        - account.connected
+        - account.disconnected
+        - account.reconnect_required
+
+    Webhook:
+      type: object
+      required:
+        [
+          id,
+          workspace_id,
+          url,
+          events,
+          status,
+          failure_count,
+          last_failure_at,
+          last_success_at,
+          created_at,
+          updated_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        workspace_id: { type: string, format: uuid }
+        url: { type: string, format: uri }
+        events:
+          type: array
+          items: { $ref: '#/components/schemas/WebhookEventType' }
+        status:
+          type: string
+          enum: [active, disabled, failed]
+          description: '`disabled` by a person or by a `410 Gone`; `failed` after ten failed deliveries in a row'
+        failure_count: { type: integer, description: Failed deliveries in a row }
+        last_failure_at: { type: [string, 'null'], format: date-time }
+        last_success_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    WebhookWithSecret:
+      allOf:
+        - $ref: '#/components/schemas/Webhook'
+        - type: object
+          required: [secret]
+          properties:
+            secret:
+              type: string
+              description: Signing secret, shown only in the create response
+              example: 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw8z9Y4XU0J6c='
+
+    UpdateWebhookRequest:
+      type: object
+      minProperties: 1
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
+        events:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/WebhookEventType' }
+        status: { type: string, enum: [active, disabled] }
+
+    WebhookDelivery:
+      type: object
+      required:
+        [
+          id,
+          event_id,
+          event_type,
+          status,
+          attempts,
+          last_response_status,
+          last_error,
+          next_attempt_at,
+          delivered_at,
+          created_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        event_id:
+          {
+            type: string,
+            description: The `webhook-id` header value,
+            example: 'msg_01JA4ZQ3V8T6M2N9K5R7C1B0XY',
+          }
+        event_type: { $ref: '#/components/schemas/WebhookEventType' }
+        status: { type: string, enum: [pending, succeeded, failed] }
+        attempts: { type: integer }
+        last_response_status: { type: [integer, 'null'] }
+        last_error: { type: [string, 'null'] }
+        next_attempt_at: { type: [string, 'null'], format: date-time }
+        delivered_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+
+    WebhookEvent:
+      type: object
+      required: [type, timestamp, data]
+      description: |
+        Payloads are thin: IDs and status only. Fetch anything else through the API.
+      properties:
+        type: { $ref: '#/components/schemas/WebhookEventType' }
+        timestamp: { type: string, format: date-time, example: '2026-10-13T09:00:00.123456Z' }
+        data:
+          oneOf:
+            - title: post.created / post.scheduled
+              type: object
+              required: [workspace_id, post_id, status, scheduled_for]
+              properties:
+                workspace_id: { type: string, format: uuid }
+                post_id: { type: string, format: uuid }
+                status: { $ref: '#/components/schemas/PostStatus' }
+                scheduled_for: { type: [string, 'null'], format: date-time }
+            - title: post.publishing / post.published
+              type: object
+              description: Sent per target.
+              required: [workspace_id, post_id, target_id, platform, status]
+              properties:
+                workspace_id: { type: string, format: uuid }
+                post_id: { type: string, format: uuid }
+                target_id: { type: string, format: uuid }
+                platform: { $ref: '#/components/schemas/Platform' }
+                status: { $ref: '#/components/schemas/TargetStatus' }
+            - title: post.failed
+              type: object
+              description: |
+                Sent per target. Also covers targets whose outcome is unknown
+                (`reconciliation_required`). `error_code` is the target's `error_code`, such as
+                `CHANNEL_NEEDS_RECONNECT` or `CHANNEL_LOST_ACCESS`.
+              required: [workspace_id, post_id, target_id, platform, status, error_code]
+              properties:
+                workspace_id: { type: string, format: uuid }
+                post_id: { type: string, format: uuid }
+                target_id: { type: string, format: uuid }
+                platform: { $ref: '#/components/schemas/Platform' }
+                status: { $ref: '#/components/schemas/TargetStatus' }
+                error_code: { type: [string, 'null'], example: CHANNEL_NEEDS_RECONNECT }
+            - title: post.deleted
+              type: object
+              required: [workspace_id, post_id]
+              properties:
+                workspace_id: { type: string, format: uuid }
+                post_id: { type: string, format: uuid }
+            - title: account.connected / account.disconnected / account.reconnect_required
+              description: |
+                One event per channel: `account.connected` when a channel is added (or added
+                back), `account.disconnected` when it is removed, and `account.reconnect_required`
+                for each channel of a login that must be reconnected.
+              type: object
+              required: [workspace_id, channel_id, platform, name, handle]
+              properties:
+                workspace_id: { type: string, format: uuid }
+                channel_id: { type: string, format: uuid }
+                platform: { $ref: '#/components/schemas/Platform' }
+                name: { type: string }
+                handle: { type: [string, 'null'] }
+
+    WorkspaceAnalytics:
+      type: object
+      required: [workspace_id, period, overview, platforms, timeline, performance]
+      properties:
+        workspace_id: { type: string, format: uuid }
+        period: { type: string, enum: ['7d', '30d', '90d', custom] }
+        overview:
+          type: object
+          required: [total_posts, published_posts, scheduled_posts, failed_posts, draft_posts]
+          properties:
+            total_posts: { type: integer }
+            published_posts: { type: integer }
+            scheduled_posts: { type: integer }
+            failed_posts: { type: integer }
+            draft_posts: { type: integer }
+        platforms:
+          type: array
+          items:
+            type: object
+            required: [platform, total_posts, published_posts, success_rate]
+            properties:
+              platform: { $ref: '#/components/schemas/Platform' }
+              total_posts: { type: integer }
+              published_posts: { type: integer }
+              success_rate: { type: number, description: 'Percent, two decimals', example: 92.5 }
+        timeline:
+          type: object
+          required: [posts_by_day]
+          properties:
+            posts_by_day:
+              type: array
+              description: One entry per day of the period, including empty days
+              items:
+                type: object
+                required: [date, count, published, failed]
+                properties:
+                  date: { type: string, format: date }
+                  count: { type: integer }
+                  published: { type: integer }
+                  failed: { type: integer }
+        performance:
+          type: object
+          required: [average_publish_time, total_failures, retry_rate]
+          properties:
+            average_publish_time:
+              type: [number, 'null']
+              description: Average seconds from scheduled (or creation) time to publication
+            total_failures: { type: integer }
+            retry_rate: { type: 'null', description: Not computed yet }
+
+    PostAnalytics:
+      type: object
+      required: [post_id, status, published_at, targets, metrics, performance]
+      properties:
+        post_id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/PostStatus' }
+        published_at: { type: [string, 'null'], format: date-time }
+        targets:
+          type: array
+          items:
+            type: object
+            required: [platform, status, external_post_id, external_url, published_at]
+            properties:
+              platform: { $ref: '#/components/schemas/Platform' }
+              status: { $ref: '#/components/schemas/TargetStatus' }
+              external_post_id: { type: [string, 'null'] }
+              external_url: { type: [string, 'null'], format: uri }
+              published_at: { type: [string, 'null'], format: date-time }
+        metrics:
+          type: object
+          description: Engagement metrics are not collected yet; every field is `null`.
+          properties:
+            views: { type: 'null' }
+            likes: { type: 'null' }
+            comments: { type: 'null' }
+            shares: { type: 'null' }
+            clicks: { type: 'null' }
+            engagement_rate: { type: 'null' }
+            last_updated: { type: 'null' }
+        performance:
+          type: object
+          required: [time_to_publish, publishing_attempts]
+          properties:
+            time_to_publish:
+              type: [integer, 'null']
+              description: Seconds from scheduled (or creation) time to publication
+            publishing_attempts:
+              { type: integer, description: Delivery attempts across all targets }
+
+    Subscription:
+      type: object
+      required:
+        [
+          status,
+          trial_ends_at,
+          on_trial,
+          price_cents,
+          currency,
+          interval,
+          ends_at,
+          on_grace_period,
+          can_manage,
+        ]
+      properties:
+        status:
+          type: string
+          description: Stripe's subscription status once one exists (for example `active`, `past_due`, `canceled`); otherwise `trialing`, `trial_expired` or `none`
+          example: trialing
+        trial_ends_at: { type: [string, 'null'], format: date-time }
+        on_trial: { type: boolean }
+        price_cents:
+          type: integer
+          enum: [4900]
+          description: Fixed monthly price in integer cents
+          example: 4900
+        currency:
+          type: string
+          enum: [usd]
+          example: 'usd'
+        interval:
+          type: string
+          enum: [month]
+          example: 'month'
+        ends_at:
+          type: [string, 'null']
+          format: date-time
+          description: When a cancelled subscription stops
+        on_grace_period: { type: boolean, description: Cancelled but still paid up }
+        can_manage:
+          {
+            type: boolean,
+            description: 'True once a Stripe customer exists, so the portal can open',
+          }
+
+    RedirectUrl:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [url]
+          properties:
+            url: { type: string, format: uri }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [type, message, code, request_id]
+          properties:
+            type:
+              type: string
+              description: |
+                - `authentication_error` (401): missing, invalid, revoked or expired key, or a key sent with a session cookie
+                - `authorization_error` (403): missing scope or not allowed (`FORBIDDEN`)
+                - `billing_error`: `SUBSCRIPTION_REQUIRED` (402), `EMAIL_VERIFICATION_REQUIRED` (403), `ALREADY_SUBSCRIBED` / `BILLING_ACCOUNT_MISSING` (409)
+                - `validation_error` (422, or 400/405 for malformed requests): see `details.errors`; also `SCHEDULE_TOO_SOON`, `WEBHOOK_LIMIT_REACHED`
+                - `not_found_error` (404): unknown ID, or a resource in another workspace
+                - `conflict_error` (409): for example `DELIVERY_NOT_REDELIVERABLE`
+                - `domain_error` (409): the resource's state forbids the change, for example editing a published post
+                - `rate_limit_error` (429)
+                - `platform_error`, `media_error`, `api_error` (502/503): a social platform, media download or upstream service failed
+                - `service_unavailable` (503)
+                - `server_error` (500)
+              enum:
+                - authentication_error
+                - authorization_error
+                - billing_error
+                - validation_error
+                - not_found_error
+                - conflict_error
+                - domain_error
+                - rate_limit_error
+                - platform_error
+                - media_error
+                - api_error
+                - service_unavailable
+                - server_error
+            message: { type: string }
+            code:
+              type: string
+              example: VALIDATION_FAILED
+            request_id: { type: string, example: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90' }
+            details:
+              type: object
+              description: Validation errors only
+              properties:
+                errors:
+                  type: object
+                  additionalProperties:
+                    type: array
+                    items: { type: string }
+
+  responses:
+    PostUpdated:
+      description: Post updated
+      headers:
+        X-Request-ID: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/PostEnvelope' }
+
+    WebhookUpdated:
+      description: Endpoint updated
+      headers:
+        X-Request-ID: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, data]
+            properties:
+              success: { type: boolean, const: true }
+              data: { $ref: '#/components/schemas/Webhook' }
+
+    Unauthorized:
+      description: Missing, invalid, revoked or expired credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              type: 'authentication_error'
+              message: 'Unauthenticated.'
+              code: 'UNAUTHENTICATED'
+              request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+
+    Forbidden:
+      description: The key lacks the required scope, or the action is not allowed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            scope:
+              summary: Missing scope
+              value:
+                error:
+                  type: 'authorization_error'
+                  message: 'This action is forbidden.'
+                  code: 'FORBIDDEN'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+            emailVerification:
+              summary: Publishing during an unverified trial
+              value:
+                error:
+                  type: 'billing_error'
+                  message: 'Verify your email address before connecting accounts or publishing during the free trial.'
+                  code: 'EMAIL_VERIFICATION_REQUIRED'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+
+    SubscriptionRequired:
+      description: |
+        The workspace owner has no active subscription or trial. Reads keep working; every
+        POST, PUT, PATCH and DELETE returns 402 until the owner subscribes.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              type: 'billing_error'
+              message: 'An active subscription or free trial is required.'
+              code: 'SUBSCRIPTION_REQUIRED'
+              request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+
+    NotFound:
+      description: Not found, or it belongs to another workspace
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              type: 'not_found_error'
+              message: 'Resource not found.'
+              code: 'NOT_FOUND'
+              request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+
+    Conflict:
+      description: The resource's current state does not allow this request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            immutablePost:
+              summary: Post already publishing or published
+              value:
+                error:
+                  type: 'domain_error'
+                  message: 'Cannot modify a post with status [published].'
+                  code: 'DOMAIN_ERROR'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+            channelNeedsReconnect:
+              summary: A target's options cannot be checked because its channel or its login must be reconnected
+              value:
+                error:
+                  type: 'conflict_error'
+                  message: 'Corner Bakery needs reconnecting. Reconnect it on the Accounts page, then retry the post.'
+                  code: 'CHANNEL_NEEDS_RECONNECT'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+            channelLostAccess:
+              summary: A target's options cannot be checked because PayToSocial has lost access to its channel
+              value:
+                error:
+                  type: 'conflict_error'
+                  message: 'PayToSocial no longer has access to Corner Bakery. Check its permissions on Pinterest, then reconnect it.'
+                  code: 'CHANNEL_LOST_ACCESS'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+            notRedeliverable:
+              summary: Delivery cannot be redelivered
+              value:
+                error:
+                  type: 'conflict_error'
+                  message: 'Only failed deliveries to an active endpoint can be sent again.'
+                  code: 'DELIVERY_NOT_REDELIVERABLE'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+
+    ValidationError:
+      description: The request failed validation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            fields:
+              summary: Field errors
+              value:
+                error:
+                  type: 'validation_error'
+                  message: 'The targets field is required.'
+                  code: 'VALIDATION_FAILED'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'
+                  details:
+                    errors:
+                      targets: ['The targets field is required.']
+            tooSoon:
+              summary: Scheduled less than five minutes ahead
+              value:
+                error:
+                  type: 'validation_error'
+                  message: 'Posts must be scheduled at least five minutes in the future.'
+                  code: 'SCHEDULE_TOO_SOON'
+                  request_id: 'req_6f1c2a4e-0b7d-4f53-9a51-0d2b8e3c1f90'

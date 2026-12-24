@@ -1,0 +1,248 @@
+@import '../styles/tokens.css';
+@import 'tailwindcss';
+
+:root {
+  --background: #ffffff;
+  --foreground: #1f2937;
+  --primary: #2563eb;
+  --secondary: #10b981;
+  --accent: #f59e0b;
+
+  /* Neo-Brutalist palette */
+  --white: #ffffff;
+  --bone: #f9f9f7;
+  --electric-blue: #0055ff;
+  --acid-green: #ccff00;
+  --acid-green-dark: #7a9900; /* WCAG AA compliant for text (4.5:1) */
+  --muted-grey: #666666;
+  --black: #000000;
+  --red-strike: #ff0033;
+  --red: #ff0033;
+
+  /* Font variables */
+  --font-space-grotesk: var(--font-space-grotesk);
+  --font-jetbrains-mono: var(--font-jetbrains-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+}
+
+/* Design-system base (Design System artboard): one font, slate ink, canvas background. */
+body {
+  background: var(--canvas-50);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+  position: relative;
+}
+
+a {
+  color: var(--brand-600);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+
+button {
+  white-space: nowrap;
+}
+
+kbd,
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-400);
+}
+
+/* Dot-grid background for Neo-Brutalist sections */
+body.neo-brutalist::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(circle, var(--black) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Custom scissors cursor for Neo-Brutalist sections */
+.neo-brutalist {
+  cursor:
+    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23000000" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>')
+      12 12,
+    auto;
+  background: var(--bone);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Dark mode disabled - PayToSocial uses light mode only */
+/* @media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+} */
+
+/* ============================================
+   ACCESSIBILITY (A11Y) STYLES
+   ============================================ */
+
+/* Focus Indicators - WCAG 2.1 AA Compliant */
+*:focus {
+  outline: none; /* Remove default */
+}
+
+*:focus-visible {
+  outline: 3px solid var(--brand-600);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+button:focus-visible,
+[role='button']:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+a:focus-visible {
+  outline-width: 2px;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-width: 2px;
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+/* Skip to Main Content Link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  padding: 8px 16px;
+  background: var(--electric-blue);
+  color: white;
+  font-weight: 600;
+  z-index: 9999;
+  text-decoration: none;
+  border-radius: 0 0 4px 4px;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Prefers Reduced Motion - Respect user preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Screen Reader Only Text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  :root {
+    --electric-blue: #0033cc;
+    --acid-green: #7a9900;
+    --muted-grey: #333333;
+  }
+}
+
+/* Minimum Touch Target Size (44x44px) for Mobile */
+@media (max-width: 768px) {
+  button,
+  a,
+  [role='button'],
+  [role='link'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Motion (Design System artboard) — referenced by name from components */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+@keyframes caretBlink { 50% { opacity: 0.2; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes slideInRight { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes drawCheck { to { stroke-dashoffset: 0; } }
+@keyframes ringIn { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pulseDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.4); } 60% { box-shadow: 0 0 0 6px rgba(180, 83, 9, 0); } }
+@keyframes fillBar { from { width: 0; } to { width: var(--w, 66%); } }
+@keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@keyframes sweep { from { stroke-dasharray: 0 1000; } }
+@keyframes cellIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes countUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }

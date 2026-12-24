@@ -1,0 +1,694 @@
+/* Posts list: one card holding the toolbar, the filters in use, the table and its count. */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Toolbar: search, then filters that read left to right */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+  padding: 12px 16px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 300px;
+  height: 34px;
+  margin-right: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line-300);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--ink-400);
+}
+
+.search:focus-within {
+  border-color: var(--brand-600);
+  box-shadow: var(--focus-ring);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-900);
+}
+
+.filter {
+  position: relative;
+}
+
+.filterTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-700);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filterTrigger:hover,
+.filterTrigger[aria-expanded='true'] {
+  background: var(--surface-100);
+  color: var(--ink-900);
+}
+
+.filterTrigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.filterTrigger svg {
+  color: var(--ink-400);
+}
+
+.filterValue {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--brand-600);
+}
+
+.filterPanel {
+  /* Fixed and content-sized from the start, so it is measured at its own width before it is placed */
+  position: fixed;
+  z-index: 50;
+  width: max-content;
+  min-width: 250px;
+  max-width: 320px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--white);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.filterGroup {
+  padding: 8px 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-500);
+}
+
+.filterOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-900);
+  text-align: left;
+  cursor: pointer;
+}
+
+.filterOption:hover,
+.filterOption:focus-visible {
+  outline: none;
+  background: var(--surface-100);
+}
+
+.filterText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.filterText > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filterSub {
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.filterCount {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-400);
+}
+
+.box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-300);
+  border-radius: 4px;
+  color: var(--white);
+}
+
+.boxOn {
+  background: var(--brand-600);
+  border-color: var(--brand-600);
+}
+
+/* Selecting replaces the toolbar in place, with how many are chosen */
+.bulk {
+  gap: 4px;
+  background: var(--brand-50);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.bulkCount {
+  margin: 0 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.textBtn,
+.inlineBtn {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand-600);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.textBtn:hover {
+  background: var(--brand-50);
+}
+
+.bulk .textBtn:hover {
+  background: var(--white);
+}
+
+.textBtn:focus-visible,
+.inlineBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.textDanger {
+  color: var(--danger);
+}
+
+.textQuiet {
+  color: var(--ink-600);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.inlineBtn {
+  padding: 0;
+}
+
+/* The filters in use, so it's always clear why the list looks the way it does */
+.applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 12px;
+  font-size: 13px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+  color: var(--ink-700);
+}
+
+.chip b {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+
+.chip button:hover {
+  background: var(--line-200);
+  color: var(--ink-900);
+}
+
+/* Table */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.table th {
+  height: 36px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line-200);
+  border-bottom: 1px solid var(--line-200);
+  background: var(--canvas-50);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-500);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 16px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 16px;
+}
+
+.table .colChannels {
+  width: 120px;
+}
+
+.table .colAuthor {
+  width: 130px;
+}
+
+.table .colCreated,
+.table .colScheduled {
+  width: 112px;
+}
+
+.table .colStatus {
+  width: 140px;
+}
+
+.table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--surface-100);
+  vertical-align: middle;
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.table tbody tr:hover {
+  background: var(--canvas-50);
+}
+
+.table tbody tr.rowOn,
+.table tbody tr.rowOn:hover {
+  background: var(--brand-50);
+}
+
+.table th.pick,
+.table td.pick {
+  width: 44px;
+  padding-right: 4px;
+}
+
+.table th.actionsCol,
+.table td.actionsCol {
+  width: 52px;
+  text-align: right;
+}
+
+.post {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--surface-100) center / cover;
+  color: var(--ink-400);
+}
+
+.thumbVideo {
+  background: var(--ink-900);
+}
+
+.thumbVideo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7v10l8-5z' fill='white'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
+}
+
+.thumbCount {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.7);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--white);
+}
+
+.postText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.title {
+  /* a link, but one line of a row: the phone tap-size rule must not stretch it */
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink-900);
+  text-decoration: none;
+}
+
+.title:hover {
+  color: var(--brand-600);
+}
+
+.title:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+.line,
+.reason {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+.reason {
+  color: var(--danger-text);
+}
+
+/* Channels: round logos overlapping a little, each with a dot for how it went there */
+.channels {
+  display: flex;
+  align-items: center;
+}
+
+.channel {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+.channel + .channel {
+  margin-left: -5px;
+}
+
+.channelDot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+}
+
+.dotLive {
+  background: var(--success);
+}
+
+.dotFailed {
+  background: var(--danger);
+}
+
+.more {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-700);
+}
+
+.authorName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-900);
+}
+
+.time {
+  color: var(--ink-500);
+}
+
+.muted {
+  font-size: 13px;
+  color: var(--ink-400);
+}
+
+/* Status: a dot and a word */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-700);
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-400);
+}
+
+.st_scheduled::before,
+.st_publishing::before {
+  background: var(--brand-600);
+}
+
+.st_published::before {
+  background: var(--success);
+}
+
+.st_failed {
+  color: var(--danger-text);
+}
+
+.st_failed::before {
+  background: var(--danger);
+}
+
+.st_partial {
+  color: var(--warning-text);
+}
+
+.st_partial::before {
+  background: var(--warning-dot);
+}
+
+.st_draft::before {
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--ink-400);
+  background: transparent;
+}
+
+.kebab {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+
+.kebab:hover,
+.kebab[aria-expanded='true'] {
+  background: var(--surface-100);
+  color: var(--ink-900);
+}
+
+.kebab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 48px 16px;
+  font-size: 13px;
+  color: var(--ink-500);
+  text-align: center;
+}
+
+.empty b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.foot {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--ink-500);
+}
+
+/* Narrower screens: the dates and author go, the post keeps its room */
+@media (max-width: 1100px) {
+  .table .colCreated {
+    display: none;
+  }
+}
+
+/* Phones: each row becomes a card — the post, then channels, date and status on one line */
+@media (max-width: 767px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .search {
+    flex: 1 1 100%;
+    margin: 0 0 4px;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px 44px 14px 16px;
+    border-bottom: 1px solid var(--surface-100);
+  }
+
+  .table td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .table td:first-child {
+    padding-left: 0;
+  }
+
+  .table td.pick,
+  .table td.colCreated,
+  .table td.colAuthor {
+    display: none;
+  }
+
+  .table td.colChannels,
+  .table td.colAuthor,
+  .table td.colScheduled,
+  .table td.colStatus {
+    width: auto;
+  }
+
+  .table td.postCell {
+    flex: 1 1 100%;
+  }
+
+
+  .table td.actionsCol {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    width: auto;
+    padding: 0;
+  }
+
+  .when {
+    display: flex;
+    gap: 6px;
+  }
+}
